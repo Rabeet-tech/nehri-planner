@@ -88,5 +88,25 @@
     "myFields": "My Fields",
     "savings": "Savings",
     "voiceListening": "Voice assistant — coming soon"
+  },
+  "alert": {
+    "openAlert": "Tonight's alert",
+    "close": "Close",
+    "contextLine": "{h} hours before your canal turn",
+    "subline": "Rain is expected Thursday. You'll save Rs {pkr}.",
+    "voiceNoteLabel": "Voice note",
+    "tapToListen": "Tap to listen",
+    "holdToReply": "Hold the mic and reply by voice",
+    "recording": "Listening… let go when you're done",
+    "processing": "Understanding…",
+    "youSaid": "You said",
+    "simulatedReply": "Okay, I won't run it tonight",
+    "unclear": "Sorry, I didn't catch that. Tap a button below.",
+    "confirmedTitle": "Done. The tubewell stays off tonight",
+    "confirmedBody": "Rs {pkr} and {litres} L of diesel added to your savings.",
+    "overrideTitle": "Okay, it's your call",
+    "overrideBody": "We've noted it. Your next advice will take this into account.",
+    "undo": "Change my answer",
+    "backToToday": "Go to Today"
   }
 }

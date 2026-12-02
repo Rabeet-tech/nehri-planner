@@ -1,6 +1,9 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { BellIcon } from "./Icons";
+import { LangSwitch } from "./LangSwitch";
 import { Bdi, useI18n } from "./LanguageProvider";
 
 interface HeaderProps {
@@ -9,7 +12,7 @@ interface HeaderProps {
 }
 
 export function Header({ title, acres = 12 }: HeaderProps) {
-  const { locale, t, setLocale } = useI18n();
+  const { locale, t } = useI18n();
 
   return (
     <header className="flex items-center justify-between gap-3">
@@ -37,37 +40,17 @@ export function Header({ title, acres = 12 }: HeaderProps) {
         </p>
       </div>
 
-      {/* Persistent اردو | EN toggle */}
-      <div
-        dir="ltr"
-        role="group"
-        aria-label={t.header.langSwitchLabel}
-        className="apple-soft rounded-full p-1 inline-flex items-center gap-1 shrink-0"
-      >
-        <button
-          type="button"
-          onClick={() => setLocale("ur")}
-          aria-pressed={locale === "ur"}
-          className={`min-h-10 px-3 py-1 rounded-full font-urdu text-[14px] leading-[1.6] transition-all duration-150 cursor-pointer ${
-            locale === "ur"
-              ? "tactile-keycap font-bold text-ink"
-              : "text-ink-muted hover:text-ink"
-          }`}
+      <div className="flex items-center gap-2 shrink-0">
+        <Link
+          href={`/alert${locale === "en" ? "?lang=en" : ""}`}
+          aria-label={t.alert.openAlert}
+          title={t.alert.openAlert}
+          className="relative w-11 h-11 rounded-full tactile-keycap text-ink inline-flex items-center justify-center active:scale-95 transition-transform"
         >
-          {t.header.langUrdu}
-        </button>
-        <button
-          type="button"
-          onClick={() => setLocale("en")}
-          aria-pressed={locale === "en"}
-          className={`min-h-10 px-3 py-1 rounded-full font-sans text-[13px] font-semibold transition-all duration-150 cursor-pointer ${
-            locale === "en"
-              ? "tactile-keycap text-ink"
-              : "text-ink-muted hover:text-ink"
-          }`}
-        >
-          {t.header.langEn}
-        </button>
+          <BellIcon className="w-5 h-5" />
+          <span className="absolute top-2 end-2.5 w-2 h-2 rounded-full bg-alert ring-2 ring-white" />
+        </Link>
+        <LangSwitch />
       </div>
     </header>
   );
