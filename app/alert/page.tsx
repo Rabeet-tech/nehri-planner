@@ -171,10 +171,10 @@ export default function NightAlertPage() {
             </div>
 
             <Link
-              href={`/${langQuery}`}
+              href={phase === "confirmed" ? `/savings${langQuery}` : `/${langQuery}`}
               className={`w-full min-h-14 rounded-[18px] tactile-primary text-white font-bold inline-flex items-center justify-center active:scale-[0.98] transition-transform ${ty(locale, "body")}`}
             >
-              {t.alert.backToToday}
+              {phase === "confirmed" ? t.alert.seeSavings : t.alert.backToToday}
             </Link>
             <button
               type="button"

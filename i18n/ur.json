@@ -107,7 +107,8 @@
     "overrideTitle": "ٹھیک ہے، فیصلہ آپ کا ہے",
     "overrideBody": "ہم نے نوٹ کر لیا ہے۔ اگلا مشورہ اسی کو دیکھ کر دیا جائے گا۔",
     "undo": "جواب بدلیں",
-    "backToToday": "آج کے صفحے پر جائیں"
+    "backToToday": "آج کے صفحے پر جائیں",
+    "seeSavings": "اپنی بچت دیکھیں"
   },
   "howWeDecided": {
     "title": "فیصلہ کیسے ہوا",
@@ -134,5 +135,42 @@
       "sugarcane": "گنا کم پانی کی حد کے قریب ہے۔ منگل کی واری میں پہلے گنے کو پانی دیں۔"
     },
     "tankLabel": "مٹی میں پانی"
+  },
+  "savings": {
+    "title": "اس موسم کی بچت",
+    "subtitle": "ربیع 2026 · گندم اور گنا",
+    "pumpLabel": "آپ کا پمپ",
+    "pumps": {
+      "diesel": "ڈیزل",
+      "electric": "بجلی",
+      "solar": "سولر"
+    },
+    "rupees": "{pkr} روپے",
+    "heroDiesel": "{n} لیٹر ڈیزل بچا",
+    "heroElectric": "{n} یونٹ بجلی بچی",
+    "heroSolar": "زیر زمین پانی بچا",
+    "bigLitres": "{n} لاکھ لیٹر",
+    "solarNote": "سولر پمپ کی بجلی تقریباً مفت ہے، اس لیے اصل بچت زیر زمین پانی کی ہے۔",
+    "statHours": "ٹیوب ویل کے گھنٹے بچے",
+    "statWater": "پانی بچا",
+    "statFollowed": "مشورہ مانا",
+    "hoursValue": "{n} گھنٹے",
+    "timesValue": "{n} بار",
+    "historyTitle": "حالیہ فیصلے",
+    "historyFollowed": "ٹیوب ویل بند رکھا",
+    "historyOverridden": "ٹیوب ویل چلایا",
+    "historySaved": "{pkr} روپے",
+    "todayBadge": "ابھی",
+    "share": "واٹس ایپ پر شیئر کریں",
+    "preparing": "کارڈ بن رہا ہے…",
+    "brand": "نہری پلانر",
+    "cardTitle": "میری اس موسم کی بچت",
+    "cardFooter": "نہری پلانر — اپنی واری کا صحیح استعمال",
+    "shareText": "نہری پلانر کے مشورے سے اس موسم میں میری {what} کی بچت ہوئی۔",
+    "previewTitle": "شیئر کارڈ",
+    "download": "تصویر محفوظ کریں",
+    "sendWhatsApp": "واٹس ایپ کھولیں",
+    "close": "بند کریں",
+    "bigLitresShort": "{n} لاکھ لیٹر"
   }
 }

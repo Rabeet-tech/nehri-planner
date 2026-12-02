@@ -107,7 +107,8 @@
     "overrideTitle": "Okay, it's your call",
     "overrideBody": "We've noted it. Your next advice will take this into account.",
     "undo": "Change my answer",
-    "backToToday": "Go to Today"
+    "backToToday": "Go to Today",
+    "seeSavings": "See your savings"
   },
   "howWeDecided": {
     "title": "How we decided",
@@ -134,5 +135,42 @@
       "sugarcane": "Sugarcane is close to its stress line. Give it the canal water first on Tuesday."
     },
     "tankLabel": "Water in the soil"
+  },
+  "savings": {
+    "title": "This season's savings",
+    "subtitle": "Rabi 2026 · wheat and sugarcane",
+    "pumpLabel": "Your pump",
+    "pumps": {
+      "diesel": "Diesel",
+      "electric": "Grid",
+      "solar": "Solar"
+    },
+    "rupees": "Rs {pkr}",
+    "heroDiesel": "{n} L of diesel saved",
+    "heroElectric": "{n} units of electricity saved",
+    "heroSolar": "of groundwater saved",
+    "bigLitres": "{n} million L",
+    "solarNote": "Solar power is almost free, so the real saving is groundwater.",
+    "statHours": "Tubewell hours avoided",
+    "statWater": "Water saved",
+    "statFollowed": "Advice followed",
+    "hoursValue": "{n} hrs",
+    "timesValue": "{n} times",
+    "historyTitle": "Recent decisions",
+    "historyFollowed": "Skipped the tubewell",
+    "historyOverridden": "Ran the tubewell",
+    "historySaved": "+Rs {pkr}",
+    "todayBadge": "Just now",
+    "share": "Share on WhatsApp",
+    "preparing": "Making your card…",
+    "brand": "Nehri Planner",
+    "cardTitle": "My savings this season",
+    "cardFooter": "Nehri Planner — make every canal turn count",
+    "shareText": "Nehri Planner helped me save {what} this season.",
+    "previewTitle": "Share card",
+    "download": "Save image",
+    "sendWhatsApp": "Open WhatsApp",
+    "close": "Close",
+    "bigLitresShort": "{n}M litres"
   }
 }

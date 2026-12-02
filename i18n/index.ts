@@ -94,7 +94,7 @@ export const SAHIWAL_DEMO_STATE: FarmDemoState = {
     hours: 0,
     saving: {
       pkr: 4500,
-      litres: 13,
+      litres: 15,
     },
     reason: {
       ur: "جمعرات کو 18 mm بارش متوقع ہے اور منگل رات 2:30 بجے نہری واری آ رہی ہے۔ کھیت میں ابھی وتر موجود ہے۔",
@@ -150,12 +150,12 @@ export const SAHIWAL_DEMO_STATE: FarmDemoState = {
           en: "3. Action & Alert",
         },
         summary: {
-          ur: "آج رات ڈیزل ٹیوب ویل بند رکھنے سے 4,500 روپے اور 13 لیٹر ڈیزل کی بچت ہوگی۔",
-          en: "Skipping tonight's diesel tubewell saves Rs 4,500 and 13 L of diesel.",
+          ur: "آج رات ڈیزل ٹیوب ویل بند رکھنے سے 4,500 روپے اور 15 لیٹر ڈیزل کی بچت ہوگی۔",
+          en: "Skipping tonight's diesel tubewell saves Rs 4,500 and 15 L of diesel.",
         },
         metrics: [
           { label: { ur: "بچت", en: "Saving" }, value: { ur: "4,500 روپے", en: "Rs 4,500" } },
-          { label: { ur: "ڈیزل", en: "Diesel" }, value: { ur: "13 لیٹر", en: "13 L" } },
+          { label: { ur: "ڈیزل", en: "Diesel" }, value: { ur: "15 لیٹر", en: "15 L" } },
         ],
         status: "done",
       },

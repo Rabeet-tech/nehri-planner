@@ -24,7 +24,7 @@ const SIDE_ITEMS: { start: NavItem[]; end: NavItem[] } = {
   ],
   end: [
     { key: "myFields", href: "/field", activeOn: ["/field"], icon: WheatIcon },
-    { key: "savings", href: "/#verdict", activeOn: [], icon: CoinIcon },
+    { key: "savings", href: "/savings", activeOn: ["/savings"], icon: CoinIcon },
   ],
 };
 
