@@ -204,5 +204,125 @@
     "changeChip": "{v} min · sugarcane",
     "ledgerChip": "{pkr} saved",
     "clear": "New question"
+  },
+  "onboarding": {
+    "stepLine": "Step {n} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Save my farm",
+    "skipForNow": "Not now",
+    "language": {
+      "title": "Choose your language",
+      "hint": "You can switch any time from the top bar",
+      "greeting": "Welcome to Nehri Planner!"
+    },
+    "you": {
+      "title": "About you",
+      "nameLabel": "Your name",
+      "namePlaceholder": "e.g. Haji Ghulam Rasool",
+      "districtLabel": "Your district"
+    },
+    "districts": [
+      "Sahiwal",
+      "Okara",
+      "Faisalabad",
+      "Multan",
+      "Bahawalpur",
+      "Lahore"
+    ],
+    "crop": {
+      "title": "What are you growing?",
+      "hint": "Pick one or more crops",
+      "sowingLabel": "When did you sow?",
+      "sowing": {
+        "1w": "1 week ago",
+        "2w": "2 weeks ago",
+        "1m": "1 month ago",
+        "2m": "2 months ago"
+      }
+    },
+    "crops": {
+      "wheat": "Wheat",
+      "rice": "Rice",
+      "sugarcane": "Sugarcane",
+      "cotton": "Cotton"
+    },
+    "land": {
+      "title": "How much land?",
+      "acresUnit": "acres",
+      "kanalLine": "= {n} kanal",
+      "soilLabel": "What is the soil like?",
+      "soils": {
+        "sandy": "Sandy",
+        "loam": "Loam",
+        "clay": "Clay"
+      },
+      "less": "Less",
+      "more": "More"
+    },
+    "turn": {
+      "title": "When is your canal turn?",
+      "hint": "Hold the mic and say it in your own words",
+      "example": "e.g. “Tuesday night at 2:30, for an hour and a half”",
+      "fallback": "My turn is Tuesday night at 2:30, for one and a half hours",
+      "heard": "You said",
+      "cardTitle": "Your turn",
+      "fixHint": "If anything is wrong, fix it below",
+      "dayLabel": "Day",
+      "timeLabel": "Time",
+      "durationLabel": "How long",
+      "periods": {
+        "night": "Night",
+        "morning": "Morning",
+        "evening": "Evening"
+      },
+      "summary": "{day} {period}, {time} · {min} min",
+      "durationValue": "{n} min"
+    },
+    "days": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "pump": {
+      "title": "What runs your tubewell?",
+      "pumps": {
+        "diesel": "Diesel",
+        "electric": "Grid power",
+        "solar": "Solar",
+        "none": "No tubewell"
+      },
+      "waterLabel": "Tubewell water",
+      "water": {
+        "sweet": "Sweet",
+        "salty": "Salty"
+      }
+    },
+    "phone": {
+      "title": "Your phone number",
+      "hint": "Your voice alert arrives on this number before every turn. No password.",
+      "phoneLabel": "Mobile number",
+      "sendCode": "Send code",
+      "codeLabel": "6-digit code",
+      "codeSent": "Code sent to {phone}",
+      "demoCode": "Demo code: {code}",
+      "wrongCode": "That code isn't right. Try again.",
+      "changeNumber": "Change number",
+      "verify": "Verify"
+    },
+    "done": {
+      "title": "Your farm is ready!",
+      "body": "You'll get advice 12 hours before every canal turn.",
+      "goToday": "See today's decision"
+    },
+    "banner": {
+      "title": "Add your farm",
+      "body": "2 minutes, mostly by voice — you're seeing a sample now",
+      "cta": "Start"
+    }
   }
 }

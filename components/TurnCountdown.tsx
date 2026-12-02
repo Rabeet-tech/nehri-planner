@@ -9,12 +9,15 @@ interface TurnCountdownProps {
   turnTime: string;
   durationMin: number;
   hoursUntilTurn: number;
+  /** Overrides the demo "منگل رات" when the farmer has set up their own turn. */
+  dayLabel?: string;
 }
 
 export function TurnCountdown({
   turnTime,
   durationMin,
   hoursUntilTurn,
+  dayLabel,
 }: TurnCountdownProps) {
   const { locale, t } = useI18n();
   const days = Math.floor(hoursUntilTurn / 24);
@@ -31,7 +34,7 @@ export function TurnCountdown({
           {t.turn.nextTurnLabel}
         </span>
         <p className={`font-bold text-ink ${ty(locale, "heading")}`}>
-          {t.turn.dayName}{" "}
+          {dayLabel ?? t.turn.dayName}{" "}
           <span className="whitespace-nowrap">
             <Tpl text={t.turn.timeLine} values={{ time: turnTime }} />
           </span>

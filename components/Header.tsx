@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { BellIcon } from "./Icons";
 import { LangSwitch } from "./LangSwitch";
+import { useFarm } from "@/lib/useFarm";
 import { Bdi, useI18n } from "./LanguageProvider";
 
 interface HeaderProps {
@@ -13,6 +14,9 @@ interface HeaderProps {
 
 export function Header({ title, acres = 12 }: HeaderProps) {
   const { locale, t } = useI18n();
+  const farm = useFarm();
+  const context = farm ? `${farm.name} · ${farm.district}` : t.header.farmerContext;
+  const shownAcres = farm ? farm.acres : acres;
 
   return (
     <header className="flex items-center justify-between gap-3">
@@ -33,9 +37,9 @@ export function Header({ title, acres = 12 }: HeaderProps) {
               : "font-sans text-[14px] leading-[1.4]"
           }`}
         >
-          {t.header.farmerContext} ·{" "}
+          {context} ·{" "}
           <span className="whitespace-nowrap">
-            <Bdi>{acres}</Bdi> {t.header.acresSuffix}
+            <Bdi>{shownAcres}</Bdi> {t.header.acresSuffix}
           </span>
         </p>
       </div>
