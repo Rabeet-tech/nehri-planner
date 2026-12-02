@@ -11,13 +11,15 @@ export function PlanStatusChip() {
   const { status, raw, refresh } = usePlan();
 
   const dot =
-    status === "live" ? "bg-turn" : status === "loading" ? "bg-wheat animate-pulse" : status === "error" ? "bg-alert" : "bg-outline";
+    status === "live" ? "bg-turn" : status === "offline" ? "bg-wheat" : status === "loading" ? "bg-wheat animate-pulse" : status === "error" ? "bg-alert" : "bg-outline";
   const label =
     status === "live"
       ? raw?.mock_ai
         ? `${t.plan.live} · ${t.plan.testMode}`
         : t.plan.live
-      : status === "loading"
+      : status === "offline"
+        ? t.plan.offline
+        : status === "loading"
         ? t.plan.loading
         : status === "error"
           ? t.plan.error
@@ -26,9 +28,9 @@ export function PlanStatusChip() {
   return (
     <button
       type="button"
-      onClick={status === "error" ? refresh : undefined}
+      onClick={status === "error" || status === "offline" ? refresh : undefined}
       className={`self-start inline-flex items-center gap-1.5 rounded-full apple-soft px-2.5 py-0.5 text-ink-muted ${
-        status === "error" ? "cursor-pointer" : "cursor-default"
+        status === "error" || status === "offline" ? "cursor-pointer" : "cursor-default"
       } ${ty(locale, "micro")}`}
     >
       <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} aria-hidden="true" />

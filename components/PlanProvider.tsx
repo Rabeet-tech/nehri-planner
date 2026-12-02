@@ -6,7 +6,7 @@ import { API_URL, buildPlanRequest, fetchPlan, mapPlan, type BackendPlan } from 
 import { useFarm } from "@/lib/useFarm";
 import { useI18n } from "./LanguageProvider";
 
-export type PlanStatus = "sample" | "loading" | "live" | "error";
+export type PlanStatus = "sample" | "loading" | "live" | "offline" | "error";
 
 interface PlanContextValue {
   status: PlanStatus;
@@ -20,6 +20,26 @@ interface PlanContextValue {
 
 const PlanContext = createContext<PlanContextValue | null>(null);
 const TIMEOUT_MS = 25_000;
+const CACHE_KEY = "nehri.lastPlan.v1";
+
+function readCachedPlan(body: string): BackendPlan | null {
+  try {
+    const raw = window.localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as { body: string; plan: BackendPlan };
+    return saved.body === body ? saved.plan : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedPlan(body: string, plan: BackendPlan) {
+  try {
+    window.localStorage.setItem(CACHE_KEY, JSON.stringify({ body, plan }));
+  } catch {
+    /* storage full or blocked */
+  }
+}
 
 /**
  * Fetches today's plan once for the whole app and re-fetches when the
@@ -53,9 +73,17 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
         setRaw(plan);
         setElapsedMs(Math.round(performance.now() - started));
         setStatus("live");
+        writeCachedPlan(body, plan);
       })
       .catch(() => {
         if (cancelled) return;
+        // No signal in the field: fall back to the last plan we got for this farm.
+        const cached = readCachedPlan(body);
+        if (cached) {
+          setRaw(cached);
+          setStatus("offline");
+          return;
+        }
         setStatus((s) => (s === "live" ? s : "error"));
       })
       .finally(() => window.clearTimeout(timer));

@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Nastaliq_Urdu, Noto_Sans } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { PlanProvider } from "@/components/PlanProvider";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
 const notoUrdu = Noto_Nastaliq_Urdu({
@@ -23,6 +24,9 @@ export const metadata: Metadata = {
   title: "نہری پلانر | Nehri Planner",
   description:
     "Urdu-first bilingual canal turn and tubewell planner for Punjab farmers.",
+  applicationName: "Nehri Planner",
+  appleWebApp: { capable: true, title: "نہری پلانر", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -43,6 +47,7 @@ export default function RootLayout({
       className={`${notoUrdu.variable} ${notoSans.variable} antialiased`}
     >
       <body className="min-h-screen bg-field text-ink">
+        <ServiceWorker />
         <Suspense fallback={null}>
           <LanguageProvider>
             <PlanProvider>{children}</PlanProvider>

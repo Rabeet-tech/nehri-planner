@@ -330,6 +330,7 @@
     "testMode": "test mode",
     "loading": "Agents are working it out…",
     "error": "Couldn't connect · sample — tap to retry",
-    "sample": "Sample data"
+    "sample": "Sample data",
+    "offline": "Offline · last plan — tap to retry"
   }
 }
