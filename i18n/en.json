@@ -324,5 +324,12 @@
       "body": "2 minutes, mostly by voice — you're seeing a sample now",
       "cta": "Start"
     }
+  },
+  "plan": {
+    "live": "Live · decided by agents",
+    "testMode": "test mode",
+    "loading": "Agents are working it out…",
+    "error": "Couldn't connect · sample — tap to retry",
+    "sample": "Sample data"
   }
 }

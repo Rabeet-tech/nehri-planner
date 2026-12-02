@@ -2,15 +2,16 @@
 
 import React, { useCallback, useState } from "react";
 import Link from "next/link";
-import { SAHIWAL_DEMO_STATE } from "@/i18n";
 import { HoldToTalk } from "@/components/HoldToTalk";
-import { CheckIcon, TubewellOffIcon, TubewellOnIcon } from "@/components/Icons";
-import { Tpl, useI18n } from "@/components/LanguageProvider";
+import { CheckIcon, TubewellOnIcon } from "@/components/Icons";
+import { BdiText, Tpl, useI18n } from "@/components/LanguageProvider";
+import { usePlan } from "@/components/PlanProvider";
 import { TopBar } from "@/components/TopBar";
 import { VoiceNotePlayer } from "@/components/VoiceNotePlayer";
 import { addLedgerEntry, removeLedgerEntry } from "@/lib/ledger";
 import { classifyReply } from "@/lib/replyIntent";
 import { ty } from "@/lib/type";
+import { VERDICT_THEME } from "@/lib/verdictTheme";
 
 type Phase = "pending" | "confirmed" | "overridden";
 
@@ -24,7 +25,9 @@ const TYPICAL_RUN_HOURS = 3;
  */
 export default function NightAlertPage() {
   const { locale, t } = useI18n();
-  const rec = SAHIWAL_DEMO_STATE.recommendation;
+  const plan = usePlan();
+  const rec = plan.recommendation;
+  const theme = VERDICT_THEME[rec.action];
   const pkr = rec.saving.pkr.toLocaleString("en-US");
 
   const [phase, setPhase] = useState<Phase>("pending");
@@ -75,24 +78,30 @@ export default function NightAlertPage() {
 
       {/* Notification context */}
       <p
-        className={`self-center inline-flex items-center gap-2 rounded-full bg-skip-fill text-skip-ink px-3.5 py-1 font-bold ${ty(locale, "caption")}`}
+        className={`self-center inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-bold ${theme.fill} ${theme.ink} ${ty(locale, "caption")}`}
       >
-        <span className="w-2 h-2 rounded-full bg-skip shrink-0" aria-hidden="true" />
+        <span className={`w-2 h-2 rounded-full shrink-0 ${theme.dot}`} aria-hidden="true" />
         <span>
           <Tpl text={t.alert.contextLine} values={{ h: HOURS_BEFORE_TURN }} />
         </span>
       </p>
 
       {/* The verdict */}
-      <main className="apple-card verdict-shadow-skip rounded-[24px] p-6 flex flex-col items-center text-center gap-4 rise-in">
-        <span className="w-16 h-16 rounded-full bg-skip-fill text-skip icon-well inline-flex items-center justify-center">
-          <TubewellOffIcon className="w-8 h-8" />
+      <main
+        className={`apple-card ${theme.shadow} rounded-[24px] p-6 flex flex-col items-center text-center gap-4 rise-in`}
+      >
+        <span className={`w-16 h-16 rounded-full icon-well inline-flex items-center justify-center ${theme.fill} ${theme.text}`}>
+          <theme.Icon className="w-8 h-8" />
         </span>
 
         <h1 className={`font-bold text-ink text-balance ${ty(locale, "display")}`}>{headline}</h1>
 
         <p className={`text-ink-muted text-balance ${ty(locale, "body")}`}>
-          <Tpl text={t.alert.subline} values={{ pkr }} valueClassName="font-bold text-skip" />
+          {plan.status === "live" ? (
+            <BdiText text={rec.reason[locale]} />
+          ) : (
+            <Tpl text={t.alert.subline} values={{ pkr }} valueClassName="font-bold text-skip" />
+          )}
         </p>
 
         <VoiceNotePlayer speechText={speechText} audioUrl={rec.audioUrl} />

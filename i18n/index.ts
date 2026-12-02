@@ -32,6 +32,8 @@ export interface AgentTraceStep {
   agent?: string;
   /** How long this agent took, in milliseconds */
   ms?: number;
+  /** The agent's raw finding from the backend (English, technical). */
+  finding?: string;
 }
 
 export interface IrrigationRecommendation {

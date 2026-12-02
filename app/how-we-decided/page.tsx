@@ -2,9 +2,12 @@
 
 import React, { useId, useState } from "react";
 import { SAHIWAL_DEMO_STATE } from "@/i18n";
+import { usePlan } from "@/components/PlanProvider";
+import { PlanStatusChip } from "@/components/PlanStatusChip";
+import { VERDICT_THEME } from "@/lib/verdictTheme";
 import { AgentStep } from "@/components/AgentStep";
 import { BottomNav } from "@/components/BottomNav";
-import { ChevronIcon, CodeIcon, TubewellOffIcon } from "@/components/Icons";
+import { ChevronIcon, CodeIcon } from "@/components/Icons";
 import { Tpl, useI18n } from "@/components/LanguageProvider";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TopBar } from "@/components/TopBar";
@@ -17,7 +20,9 @@ import { ty } from "@/lib/type";
  */
 export default function HowWeDecidedPage() {
   const { locale, t } = useI18n();
-  const rec = SAHIWAL_DEMO_STATE.recommendation;
+  const plan = usePlan();
+  const rec = plan.recommendation;
+  const theme = VERDICT_THEME[rec.action];
   const [showRaw, setShowRaw] = useState(false);
   const rawId = useId();
 
@@ -25,8 +30,8 @@ export default function HowWeDecidedPage() {
   const headline = t.verdict[rec.action].headline;
   const why = rec.trace.map((s) => s.summary[locale]).join(" ");
 
-  const rawTrace = {
-    verdict: rec.action,
+  const sampleTrace = {
+    verdict: SAHIWAL_DEMO_STATE.recommendation.action,
     recommended_hours: rec.hours,
     saving: rec.saving,
     trace: rec.trace.map((s) => ({
@@ -38,6 +43,7 @@ export default function HowWeDecidedPage() {
       ms: s.ms,
     })),
   };
+  const rawTrace = plan.raw ?? sampleTrace;
 
   return (
     <div className="min-h-screen w-full max-w-[375px] mx-auto px-4 pt-4 pb-28 flex flex-col gap-4">
@@ -49,14 +55,14 @@ export default function HowWeDecidedPage() {
       </header>
 
       {/* Final verdict, small */}
-      <section className="rounded-[20px] bg-skip-fill border border-skip/30 p-4 flex items-center gap-3">
-        <span className="w-11 h-11 rounded-full bg-skip text-white icon-well inline-flex items-center justify-center shrink-0">
-          <TubewellOffIcon className="w-6 h-6" />
+      <section className={`rounded-[20px] border border-current/20 p-4 flex items-center gap-3 ${theme.fill}`}>
+        <span className={`w-11 h-11 rounded-full text-white icon-well inline-flex items-center justify-center shrink-0 ${theme.solid}`}>
+          <theme.Icon className="w-6 h-6" />
         </span>
         <div className="flex flex-col min-w-0">
-          <span className={`text-skip-ink/80 ${ty(locale, "micro")}`}>{t.howWeDecided.finalVerdictLabel}</span>
+          <span className={`${theme.ink} opacity-80 ${ty(locale, "micro")}`}>{t.howWeDecided.finalVerdictLabel}</span>
           <span className={`font-bold text-ink ${ty(locale, "heading")}`}>{headline}</span>
-          <span className={`font-bold text-skip ${ty(locale, "caption")}`}>
+          <span className={`font-bold ${theme.text} ${ty(locale, "caption")}`}>
             <Tpl
               text={t.verdict.savingLine}
               values={{ pkr: rec.saving.pkr.toLocaleString("en-US"), litres: rec.saving.litres }}
@@ -65,9 +71,12 @@ export default function HowWeDecidedPage() {
         </div>
       </section>
 
-      <p className={`px-1 text-ink-muted ${ty(locale, "caption")}`}>
-        <Tpl text={t.howWeDecided.metaLine} values={{ n: rec.trace.length, s: totalSeconds }} />
-      </p>
+      <div className="flex items-center justify-between gap-2 px-1">
+        <p className={`text-ink-muted ${ty(locale, "caption")}`}>
+          <Tpl text={t.howWeDecided.metaLine} values={{ n: rec.trace.length, s: totalSeconds }} />
+        </p>
+        <PlanStatusChip />
+      </div>
 
       {/* The chain */}
       <ol className="flex flex-col gap-3">
@@ -78,7 +87,7 @@ export default function HowWeDecidedPage() {
 
       <SpeakButton
         speechText={`${headline}. ${why}`}
-        audioUrl={null}
+        audioUrl={plan.status === "live" ? rec.audioUrl : null}
         variant="keycap"
         labelOverride={t.howWeDecided.listenSummary}
         className="w-full"

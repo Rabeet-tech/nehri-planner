@@ -2,6 +2,7 @@ import React, { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Noto_Nastaliq_Urdu, Noto_Sans } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { PlanProvider } from "@/components/PlanProvider";
 import "./globals.css";
 
 const notoUrdu = Noto_Nastaliq_Urdu({
@@ -43,7 +44,9 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-field text-ink">
         <Suspense fallback={null}>
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>
+            <PlanProvider>{children}</PlanProvider>
+          </LanguageProvider>
         </Suspense>
       </body>
     </html>

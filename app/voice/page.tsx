@@ -8,6 +8,7 @@ import { SparkIcon } from "@/components/Icons";
 import { fillTpl, Tpl, useI18n } from "@/components/LanguageProvider";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TopBar } from "@/components/TopBar";
+import { usePlan } from "@/components/PlanProvider";
 import { AGENT_FOR, routeAsk, type AskIntent } from "@/lib/askIntent";
 import {
   addLedgerEntry,
@@ -38,7 +39,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 export default function VoicePage() {
   const { locale, t } = useI18n();
   const farm = SAHIWAL_DEMO_STATE;
-  const rec = farm.recommendation;
+  const rec = usePlan().recommendation;
   const [turns, setTurns] = useState<Turn[]>([]);
   const nextId = useRef(1);
   const endRef = useRef<HTMLDivElement | null>(null);

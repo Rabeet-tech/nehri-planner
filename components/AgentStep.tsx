@@ -63,6 +63,12 @@ export function AgentStep({ step, connected = false }: AgentStepProps) {
           </div>
         )}
 
+        {step.finding && (
+          <p dir="ltr" className="rounded-[10px] bg-surface-low px-2.5 py-1.5 font-sans text-[12px] leading-[1.45] text-ink text-left">
+            {step.finding}
+          </p>
+        )}
+
         {step.agent && (
           <code dir="ltr" className="self-start font-mono text-[11px] text-ink-muted/80">
             {step.agent}
