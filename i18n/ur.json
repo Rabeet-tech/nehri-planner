@@ -79,7 +79,8 @@
     "stepPrefix": "مرحلہ",
     "statusDone": "مکمل",
     "expandDetails": "تفصیل دیکھیں",
-    "hideDetails": "تفصیل چھپائیں"
+    "hideDetails": "تفصیل چھپائیں",
+    "durationLine": "{s} سیکنڈ"
   },
   "nav": {
     "today": "آج",
@@ -108,5 +109,14 @@
     "overrideBody": "ہم نے نوٹ کر لیا ہے۔ اگلا مشورہ اسی کو دیکھ کر دیا جائے گا۔",
     "undo": "جواب بدلیں",
     "backToToday": "آج کے صفحے پر جائیں"
+  },
+  "howWeDecided": {
+    "title": "فیصلہ کیسے ہوا",
+    "subtitle": "تین ایجنٹوں نے مل کر آپ کے کھیت کا حساب لگایا۔",
+    "finalVerdictLabel": "حتمی فیصلہ",
+    "metaLine": "{n} ایجنٹ · {s} سیکنڈ",
+    "rawTraceTitle": "خام ریکارڈ",
+    "rawTraceHint": "ججز اور ماہرین کے لیے — ہر ایجنٹ کا اصل نتیجہ",
+    "listenSummary": "وجہ سنیں"
   }
 }

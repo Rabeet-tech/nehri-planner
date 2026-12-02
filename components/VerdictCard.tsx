@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import type { IrrigationRecommendation, VerdictAction } from "@/i18n";
 import { BdiText, Tpl, useI18n } from "./LanguageProvider";
 import {
   AlertTriangleIcon,
   CanalGateIcon,
   CheckIcon,
+  ChevronIcon,
   CoinIcon,
   TubewellOffIcon,
   TubewellOnIcon,
@@ -153,6 +155,16 @@ export function VerdictCard({ recommendation, onAcknowledge }: VerdictCardProps)
           <span>{acknowledged ? t.verdict.okConfirmed : t.verdict.ok}</span>
         </button>
       </div>
+
+      <Link
+        href={`/how-we-decided${locale === "en" ? "?lang=en" : ""}`}
+        className={`self-center min-h-11 px-3 inline-flex items-center gap-1 font-bold ${style.textAccent} ${
+          locale === "ur" ? "font-urdu text-[15px] leading-[2.0]" : "font-sans text-[14px]"
+        }`}
+      >
+        {t.verdict.howDecidedLink}
+        <ChevronIcon className="w-4 h-4" />
+      </Link>
     </section>
   );
 }

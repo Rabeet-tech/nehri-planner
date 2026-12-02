@@ -24,9 +24,14 @@ export interface AgentTraceStep {
   };
   metrics: {
     label: { ur: string; en: string };
-    value: string;
+    /** Plain string for language-neutral values ("64%"), or per-language text. */
+    value: string | { ur: string; en: string };
   }[];
   status: "done";
+  /** Backend agent name, e.g. "schedule_weather_agent" */
+  agent?: string;
+  /** How long this agent took, in milliseconds */
+  ms?: number;
 }
 
 export interface IrrigationRecommendation {
@@ -95,6 +100,8 @@ export const SAHIWAL_DEMO_STATE: FarmDemoState = {
     trace: [
       {
         id: "schedule-weather",
+        agent: "schedule_weather_agent",
+        ms: 640,
         stepNumber: 1,
         title: {
           ur: "1. موسم اور واری",
@@ -105,13 +112,15 @@ export const SAHIWAL_DEMO_STATE: FarmDemoState = {
           en: "90-minute canal turn Tuesday 2:30 AM, plus 18 mm rainfall forecast Thursday.",
         },
         metrics: [
-          { label: { ur: "نہری واری", en: "Canal turn" }, value: "Tue 2:30 AM" },
+          { label: { ur: "نہری واری", en: "Canal turn" }, value: { ur: "منگل رات 2:30", en: "Tue 2:30 AM" } },
           { label: { ur: "جمعرات بارش", en: "Thu rain" }, value: "18 mm" },
         ],
         status: "done",
       },
       {
         id: "crop-water-need",
+        agent: "crop_water_need_agent",
+        ms: 410,
         stepNumber: 2,
         title: {
           ur: "2. فصل کی پیاس",
@@ -129,6 +138,8 @@ export const SAHIWAL_DEMO_STATE: FarmDemoState = {
       },
       {
         id: "action-alert",
+        agent: "action_alert_agent",
+        ms: 1180,
         stepNumber: 3,
         title: {
           ur: "3. فیصلہ اور اطلاع",
@@ -139,8 +150,8 @@ export const SAHIWAL_DEMO_STATE: FarmDemoState = {
           en: "Skipping tonight's diesel tubewell saves Rs 4,500 and 13 L of diesel.",
         },
         metrics: [
-          { label: { ur: "بچت", en: "Saving" }, value: "Rs 4,500" },
-          { label: { ur: "ڈیزل", en: "Diesel" }, value: "13 L" },
+          { label: { ur: "بچت", en: "Saving" }, value: { ur: "4,500 روپے", en: "Rs 4,500" } },
+          { label: { ur: "ڈیزل", en: "Diesel" }, value: { ur: "13 لیٹر", en: "13 L" } },
         ],
         status: "done",
       },

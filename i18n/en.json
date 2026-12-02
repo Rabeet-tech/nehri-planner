@@ -79,7 +79,8 @@
     "stepPrefix": "Step",
     "statusDone": "Verified",
     "expandDetails": "View details",
-    "hideDetails": "Hide details"
+    "hideDetails": "Hide details",
+    "durationLine": "{s} s"
   },
   "nav": {
     "today": "Today",
@@ -108,5 +109,14 @@
     "overrideBody": "We've noted it. Your next advice will take this into account.",
     "undo": "Change my answer",
     "backToToday": "Go to Today"
+  },
+  "howWeDecided": {
+    "title": "How we decided",
+    "subtitle": "Three agents worked out your field's numbers together.",
+    "finalVerdictLabel": "Final verdict",
+    "metaLine": "{n} agents · {s} s",
+    "rawTraceTitle": "Raw agent trace",
+    "rawTraceHint": "For judges and agronomists — each agent's actual output",
+    "listenSummary": "Listen to why"
   }
 }

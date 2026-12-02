@@ -4,9 +4,9 @@ import React, { useCallback, useState } from "react";
 import Link from "next/link";
 import { SAHIWAL_DEMO_STATE } from "@/i18n";
 import { HoldToTalk } from "@/components/HoldToTalk";
-import { BackIcon, CheckIcon, TubewellOffIcon, TubewellOnIcon } from "@/components/Icons";
-import { LangSwitch } from "@/components/LangSwitch";
+import { CheckIcon, TubewellOffIcon, TubewellOnIcon } from "@/components/Icons";
 import { Tpl, useI18n } from "@/components/LanguageProvider";
+import { TopBar } from "@/components/TopBar";
 import { VoiceNotePlayer } from "@/components/VoiceNotePlayer";
 import { addLedgerEntry, removeLedgerEntry } from "@/lib/ledger";
 import { classifyReply } from "@/lib/replyIntent";
@@ -71,18 +71,7 @@ export default function NightAlertPage() {
 
   return (
     <div className="min-h-[100dvh] w-full max-w-[375px] mx-auto px-4 pt-4 pb-6 flex flex-col gap-4">
-      {/* Top bar: back to Today + language */}
-      <div className="flex items-center justify-between gap-3">
-        <Link
-          href={`/${langQuery}`}
-          aria-label={t.alert.close}
-          className="min-h-11 ps-2 pe-3.5 rounded-full tactile-keycap text-ink inline-flex items-center gap-1 active:scale-95 transition-transform"
-        >
-          <BackIcon className="w-5 h-5" />
-          <span className={ty(locale, "caption")}>{t.nav.today}</span>
-        </Link>
-        <LangSwitch />
-      </div>
+      <TopBar />
 
       {/* Notification context */}
       <p
