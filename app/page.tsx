@@ -9,6 +9,7 @@ import { PaniKhataTank } from "@/components/PaniKhataTank";
 import { TurnCountdown } from "@/components/TurnCountdown";
 import { VerdictCard } from "@/components/VerdictCard";
 import { WeekStrip } from "@/components/WeekStrip";
+import { ty } from "@/lib/type";
 
 export default function TodayPage() {
   const { locale, t } = useI18n();
@@ -34,16 +35,10 @@ export default function TodayPage() {
         <WeekStrip days={state.weatherStrip} />
 
         <section id="fields" className="flex flex-col gap-2.5">
-          <h2
-            className={`font-bold text-ink px-1 ${
-              locale === "ur"
-                ? "font-urdu text-[18px] leading-[2.0]"
-                : "font-sans text-[17px] leading-[1.35]"
-            }`}
-          >
+          <h2 className={`font-bold text-ink px-1 ${ty(locale, "heading")}`}>
             {t.tanks.sectionTitle}
           </h2>
-          <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {state.tanks.map((tank) => (
               <PaniKhataTank key={tank.id} tank={tank} />
             ))}

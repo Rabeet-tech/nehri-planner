@@ -3,7 +3,7 @@
 import React from "react";
 import type { WeatherDay } from "@/i18n";
 import { CloudIcon, DropletIcon, RainIcon, SunIcon } from "./Icons";
-import { Bdi, useI18n } from "./LanguageProvider";
+import { Bdi, Tpl, useI18n } from "./LanguageProvider";
 
 interface WeekStripProps {
   days: WeatherDay[];
@@ -36,16 +36,7 @@ export function WeekStrip({ days }: WeekStripProps) {
               : "font-sans text-[14px] leading-[1.4]"
           }`}
         >
-          {locale === "ur" ? (
-            <>
-              <Bdi>7</Bdi> {t.weather.title}
-            </>
-          ) : (
-            <>
-              <Bdi>7</Bdi>
-              {t.weather.title}
-            </>
-          )}
+          <Tpl text={t.weather.title} values={{ n: days.length }} />
         </span>
         <span
           className={`text-turn font-bold ${
@@ -100,7 +91,14 @@ export function WeekStrip({ days }: WeekStripProps) {
                       : "text-ink"
                 }`}
               >
-                <Bdi>{day.rainMm ? `${day.rainMm}m` : `${day.tempC}°`}</Bdi>
+                {day.rainMm ? (
+                  <Bdi className="whitespace-nowrap">
+                    {day.rainMm}
+                    <span className="text-[9px] font-semibold ms-px">{t.weather.rainUnit}</span>
+                  </Bdi>
+                ) : (
+                  <Bdi>{day.tempC}°</Bdi>
+                )}
               </span>
             </div>
           );

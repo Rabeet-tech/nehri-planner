@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import type { IrrigationRecommendation, VerdictAction } from "@/i18n";
-import { Bdi, BdiText, useI18n } from "./LanguageProvider";
+import { BdiText, Tpl, useI18n } from "./LanguageProvider";
 import {
   AlertTriangleIcon,
   CanalGateIcon,
@@ -123,17 +123,10 @@ export function VerdictCard({ recommendation, onAcknowledge }: VerdictCardProps)
               : "font-sans text-[15px] leading-[1.4]"
           }`}
         >
-          {locale === "ur" ? (
-            <>
-              <Bdi>{formattedPkr}</Bdi> {t.verdict.rupees} {t.verdict.savingPrefix} ·{" "}
-              <Bdi>{recommendation.saving.litres}</Bdi> {t.verdict.dieselUnit}
-            </>
-          ) : (
-            <>
-              {t.verdict.rupees} <Bdi>{formattedPkr}</Bdi> {t.verdict.savingPrefix} ·{" "}
-              <Bdi>{recommendation.saving.litres}</Bdi> {t.verdict.dieselUnit}
-            </>
-          )}
+          <Tpl
+            text={t.verdict.savingLine}
+            values={{ pkr: formattedPkr, litres: recommendation.saving.litres }}
+          />
         </p>
       </div>
 

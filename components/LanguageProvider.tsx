@@ -77,15 +77,26 @@ export function Bdi({
   className?: string;
 }) {
   return (
-    <bdi dir="ltr" className={`font-sans tabular-nums inline-block ${className}`.trim()}>
+    <bdi dir="ltr" className={`font-sans tabular-nums ${className}`.trim()}>
       {children}
     </bdi>
   );
 }
 
-const LTR_TOKEN_REGEX = /(\d+(?:[.,:]\d+)*(?:\s*(?:mm|L|AM|PM|Rs|%))?|[A-Za-z]+(?:\s+[A-Za-z]+)*)/g;
+// Numbers, times, percentages and units that must never flip inside Urdu text.
+const LTR_TOKEN_REGEX =
+  /(\d+(?:[.,:]\d+)*(?:\s*(?:mm|L|AM|PM|%|°))?|Rs\s*\d+(?:[.,]\d+)*|[A-Za-z]+(?:\s+[A-Za-z]+)*)/g;
 
+/**
+ * Renders free text safely in both directions.
+ * - Urdu: isolates numbers/Latin tokens in <bdi> so "2:30" or "18 mm" never jump sides.
+ * - English: plain text (isolating every word would break natural line-wrapping).
+ */
 export function BdiText({ text, className = "" }: { text: string; className?: string }) {
+  const { locale } = useI18n();
+  if (locale === "en") {
+    return <span className={className}>{text}</span>;
+  }
   const parts = text.split(LTR_TOKEN_REGEX);
   return (
     <span className={className}>
@@ -101,5 +112,44 @@ export function BdiText({ text, className = "" }: { text: string; className?: st
         );
       })}
     </span>
+  );
+}
+
+/**
+ * Fills a translated template like "{pkr} روپے کی بچت" with values,
+ * wrapping every value in <bdi> so word order stays correct in RTL.
+ * Word order lives in the dictionary, not in component code.
+ */
+export function Tpl({
+  text,
+  values,
+  valueClassName = "",
+}: {
+  text: string;
+  values: Record<string, React.ReactNode>;
+  valueClassName?: string;
+}) {
+  const parts = text.split(/(\{\w+\})/g);
+  return (
+    <>
+      {parts.map((part, index) => {
+        const match = part.match(/^\{(\w+)\}$/);
+        if (match && match[1] in values) {
+          return (
+            <Bdi key={index} className={valueClassName}>
+              {values[match[1]]}
+            </Bdi>
+          );
+        }
+        return part ? <React.Fragment key={index}>{part}</React.Fragment> : null;
+      })}
+    </>
+  );
+}
+
+/** Plain-string version of Tpl, for aria-labels, speech text and share text. */
+export function fillTpl(text: string, values: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (_, key: string) =>
+    key in values ? String(values[key]) : `{${key}}`,
   );
 }

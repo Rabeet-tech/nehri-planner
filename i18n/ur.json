@@ -25,7 +25,6 @@
       "headline": "فوری توجہ درکار ہے",
       "badge": "خطرہ"
     },
-    "savingPrefix": "کی بچت",
     "rupees": "روپے",
     "dieselUnit": "لیٹر ڈیزل",
     "listen": "سنیں",
@@ -34,19 +33,19 @@
     "ok": "ٹھیک ہے",
     "okConfirmed": "محفوظ ہو گیا",
     "overrideRun": "میں پھر بھی چلاؤں گا",
-    "howDecidedLink": "فیصلہ کیسے ہوا؟"
+    "howDecidedLink": "فیصلہ کیسے ہوا؟",
+    "savingLine": "{pkr} روپے کی بچت · {litres} لیٹر ڈیزل"
   },
   "turn": {
     "nextTurnLabel": "اگلی واری",
     "dayName": "منگل رات",
-    "inPrefix": "باقی",
-    "days": "دن",
-    "hours": "گھنٹے",
-    "minutes": "منٹ",
+    "timeLine": "{time} بجے",
+    "countdownLine": "{d} دن {h} گھنٹے باقی",
+    "durationLine": "{min} منٹ کی واری",
     "canalBadge": "نہری پانی"
   },
   "weather": {
-    "title": "دن کا موسم",
+    "title": "{n} دن کا موسم",
     "turnTag": "واری",
     "rainUnit": "mm",
     "days": {
@@ -62,7 +61,6 @@
   "tanks": {
     "sectionTitle": "پانی کھاتہ",
     "stressLabel": "کم پانی کی حد",
-    "moistureDays": "دن کا وتر باقی",
     "acres": "ایکڑ",
     "crops": {
       "wheat": "گندم",
@@ -71,7 +69,11 @@
     "stage": {
       "wheat": "جڑ بننے کا مرحلہ",
       "sugarcane": "بڑھوتری کا مرحلہ"
-    }
+    },
+    "moistureDaysLine": "{n} دن کا وتر باقی",
+    "acresStageLine": "{n} ایکڑ",
+    "stressLine": "کم پانی کی حد {pct}",
+    "fillLabel": "{pct} نمی"
   },
   "trace": {
     "stepPrefix": "مرحلہ",

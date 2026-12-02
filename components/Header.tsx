@@ -30,7 +30,10 @@ export function Header({ title, acres = 12 }: HeaderProps) {
               : "font-sans text-[14px] leading-[1.4]"
           }`}
         >
-          {t.header.farmerContext} · <Bdi>{acres}</Bdi> {t.header.acresSuffix}
+          {t.header.farmerContext} ·{" "}
+          <span className="whitespace-nowrap">
+            <Bdi>{acres}</Bdi> {t.header.acresSuffix}
+          </span>
         </p>
       </div>
 

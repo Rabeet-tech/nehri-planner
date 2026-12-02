@@ -1,7 +1,7 @@
 {
   "appName": "Nehri Planner",
   "header": {
-    "todayTitle": "Today's Plan",
+    "todayTitle": "Today",
     "farmerContext": "Haji Ghulam Rasool · Sahiwal",
     "acresSuffix": "acres",
     "langSwitchLabel": "Switch language",
@@ -25,7 +25,6 @@
       "headline": "Urgent field alert",
       "badge": "Critical"
     },
-    "savingPrefix": "Saved",
     "rupees": "Rs",
     "dieselUnit": "L diesel",
     "listen": "Listen",
@@ -34,19 +33,19 @@
     "ok": "OK",
     "okConfirmed": "Confirmed",
     "overrideRun": "I'll still run it",
-    "howDecidedLink": "How we decided"
+    "howDecidedLink": "How we decided",
+    "savingLine": "Saves Rs {pkr} · {litres} L diesel"
   },
   "turn": {
-    "nextTurnLabel": "Next turn",
-    "dayName": "Tue night",
-    "inPrefix": "in",
-    "days": "d",
-    "hours": "h",
-    "minutes": "min",
-    "canalBadge": "Canal turn"
+    "nextTurnLabel": "Next canal turn",
+    "dayName": "Tue night,",
+    "timeLine": "{time} AM",
+    "countdownLine": "in {d} day, {h} hrs",
+    "durationLine": "{min}-min turn",
+    "canalBadge": "Canal water"
   },
   "weather": {
-    "title": "-day weather",
+    "title": "{n}-day weather",
     "turnTag": "Turn",
     "rainUnit": "mm",
     "days": {
@@ -62,7 +61,6 @@
   "tanks": {
     "sectionTitle": "Pani Khata",
     "stressLabel": "Stress line",
-    "moistureDays": "days moisture left",
     "acres": "acres",
     "crops": {
       "wheat": "Wheat",
@@ -71,7 +69,11 @@
     "stage": {
       "wheat": "Crown root stage",
       "sugarcane": "Tillering stage"
-    }
+    },
+    "moistureDaysLine": "Water for {n} days",
+    "acresStageLine": "{n} acres",
+    "stressLine": "Stress line {pct}",
+    "fillLabel": "{pct} moisture"
   },
   "trace": {
     "stepPrefix": "Step",
