@@ -1,0 +1,90 @@
+{
+  "appName": "Nehri Planner",
+  "header": {
+    "todayTitle": "Today's Plan",
+    "farmerContext": "Haji Ghulam Rasool · Sahiwal",
+    "acresSuffix": "acres",
+    "langSwitchLabel": "Switch language",
+    "langUrdu": "اردو",
+    "langEn": "EN"
+  },
+  "verdict": {
+    "skip": {
+      "headline": "Skip the tubewell tonight",
+      "badge": "Save diesel"
+    },
+    "run": {
+      "headline": "Run the tubewell tonight",
+      "badge": "Crop needs water"
+    },
+    "turn": {
+      "headline": "Canal turn arrives today",
+      "badge": "Canal water"
+    },
+    "alert": {
+      "headline": "Urgent field alert",
+      "badge": "Critical"
+    },
+    "savingPrefix": "Saved",
+    "rupees": "Rs",
+    "dieselUnit": "L diesel",
+    "listen": "Listen",
+    "listening": "Playing audio...",
+    "replay": "Replay",
+    "ok": "OK",
+    "okConfirmed": "Confirmed",
+    "overrideRun": "I'll still run it",
+    "howDecidedLink": "How we decided"
+  },
+  "turn": {
+    "nextTurnLabel": "Next turn",
+    "dayName": "Tue night",
+    "inPrefix": "in",
+    "days": "d",
+    "hours": "h",
+    "minutes": "min",
+    "canalBadge": "Canal turn"
+  },
+  "weather": {
+    "title": "-day weather",
+    "turnTag": "Turn",
+    "rainUnit": "mm",
+    "days": {
+      "today": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "tanks": {
+    "sectionTitle": "Pani Khata",
+    "stressLabel": "Stress line",
+    "moistureDays": "days moisture left",
+    "acres": "acres",
+    "crops": {
+      "wheat": "Wheat",
+      "sugarcane": "Sugarcane"
+    },
+    "stage": {
+      "wheat": "Crown root stage",
+      "sugarcane": "Tillering stage"
+    }
+  },
+  "trace": {
+    "stepPrefix": "Step",
+    "statusDone": "Verified",
+    "expandDetails": "View details",
+    "hideDetails": "Hide details"
+  },
+  "nav": {
+    "today": "Today",
+    "myTurn": "My Turn",
+    "speak": "Speak",
+    "myFields": "My Fields",
+    "savings": "Savings",
+    "voiceListening": "Voice assistant — coming soon"
+  }
+}

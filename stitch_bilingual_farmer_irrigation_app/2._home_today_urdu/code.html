@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="ur" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2. Home / Today (Urdu) — Nehri Planner</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0B6E99',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0F2FE',
+        'on-primary-container': '#064461',
+        'secondary': '#0F766E',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDF3EF',
+        'on-secondary-container': '#0B4F4A',
+        'wheat': '#C8A13A',
+        'skip': '#1565C0',
+        'on-skip': '#FFFFFF',
+        'skip-container': '#E3F0FB',
+        'on-skip-container': '#0D47A1',
+        'run': '#B45309',
+        'on-run': '#FFFFFF',
+        'run-container': '#FDF0DC',
+        'on-run-container': '#78350F',
+        'turn': '#0F766E',
+        'on-turn': '#FFFFFF',
+        'turn-container': '#DDF3EF',
+        'on-turn-container': '#0B4F4A',
+        'alert': '#B91C1C',
+        'on-alert': '#FFFFFF',
+        'alert-container': '#FDE7E7',
+        'on-alert-container': '#7F1D1D',
+        'surface': '#FBF7EE',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F4EFE2',
+        'surface-container': '#ECE5D4',
+        'on-surface': '#1F2421',
+        'on-surface-variant': '#4A524D',
+        'outline': '#8C8577',
+        'outline-variant': '#E2DAC8',
+      },
+      borderRadius: {
+        'DEFAULT': '20px',
+        'md': '20px',
+        'lg': '20px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+        'en': ['"Inter"', 'sans-serif'],
+        'num': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '68px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '60px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '60px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '46px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '38px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '32px', fontWeight: '400' }],
+        'en-headline': ['28px', { lineHeight: '34px', fontWeight: '700' }],
+        'en-title': ['22px', { lineHeight: '28px', fontWeight: '700' }],
+        'en-body': ['18px', { lineHeight: '26px', fontWeight: '500' }],
+        'en-caption': ['15px', { lineHeight: '22px', fontWeight: '500' }],
+        'num-lg': ['32px', { lineHeight: '38px', fontWeight: '700' }],
+        'num-md': ['18px', { lineHeight: '24px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'tank-level': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tank-level': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tank-level': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&amp;family=Inter:wght@500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .apple-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF6EC 100%);
+      border: 1px solid rgba(226, 218, 200, 0.75);
+      box-shadow: 0 10px 26px rgba(112, 96, 68, 0.095), 0 2px 6px rgba(112, 96, 68, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .apple-soft {
+      background: #EFE9DA;
+      border: 1px solid rgba(210, 200, 180, 0.55);
+      box-shadow: inset 0 2px 5px rgba(112, 96, 68, 0.11), 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .tactile-keycap {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F2ECE0 100%);
+      border: 1px solid rgba(226, 218, 200, 0.85);
+      box-shadow: 0 3px 8px rgba(112, 96, 68, 0.11), 0 1px 2px rgba(112, 96, 68, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .verdict-shadow {
+      border: 1px solid rgba(21, 101, 192, 0.18);
+      box-shadow: 0 12px 30px rgba(21, 101, 192, 0.14), 0 3px 8px rgba(112, 96, 68, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.80);
+    }
+    .tactile-skip-btn {
+      background: linear-gradient(180deg, #1976D2 0%, #1156A3 100%);
+      box-shadow: 0 7px 18px rgba(21, 101, 192, 0.28), 0 2px 4px rgba(112, 96, 68, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1.5px 0 rgba(0, 0, 0, 0.14);
+    }
+    .icon-well {
+      box-shadow: 0 3px 8px rgba(112, 96, 68, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .icon-depth {
+      filter: drop-shadow(0 1px 1.5px rgba(112, 96, 68, 0.22));
+    }
+    .tank-vessel {
+      background: #EFE9DA;
+      border: 1px solid rgba(210, 200, 180, 0.70);
+      box-shadow: inset 2px 0 5px rgba(255, 255, 255, 0.70), inset 0 3px 7px rgba(112, 96, 68, 0.14);
+    }
+    .tank-fill-blue {
+      background: linear-gradient(180deg, rgba(11, 110, 153, 0.26) 0%, rgba(11, 110, 153, 0.48) 100%);
+    }
+    .tank-fill-run {
+      background: linear-gradient(180deg, rgba(180, 83, 9, 0.22) 0%, rgba(180, 83, 9, 0.40) 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased overflow-x-hidden">
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col px-page-margin py-gutter-lg gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Calm Header with EN / اردو Rocker Switch -->
+    <header class="flex items-center justify-between">
+      <div class="flex flex-col">
+        <span class="font-display text-title-lg text-on-surface">آج کا فیصلہ</span>
+        <span class="font-body text-body-md text-on-surface-variant">حاجی غلام رسول · ساہیوال</span>
+      </div>
+      <div dir="ltr" class="apple-soft rounded-full p-1 inline-flex items-center gap-1 shrink-0" aria-label="Language switch">
+        <span class="px-2.5 py-0.5 rounded-full font-en text-en-caption text-on-surface-variant">EN</span>
+        <span class="px-2.5 py-0.5 rounded-full tactile-keycap font-body text-body-md font-bold text-on-surface">اردو</span>
+      </div>
+    </header>
+
+    <!-- Dominant Focal Point: Verdict Card (Skip Tubewell) -->
+    <section class="bg-skip-container text-on-skip-container rounded p-gutter-lg verdict-shadow flex flex-col gap-gutter-md">
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="w-12 h-12 rounded-full bg-skip text-on-skip icon-well inline-flex items-center justify-center shrink-0">
+            <!-- Custom Line Icon: Pump with Cross -->
+            <svg class="w-6 h-6 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="9" width="10" height="9" rx="2"></rect><path d="M14 14h3a2 2 0 0 1 2 2v2"></path><path d="M4 4l16 16"></path>
+            </svg>
+          </span>
+          <h1 class="font-display text-headline-lg text-on-skip-container">آج ٹیوب ویل نہ چلائیں</h1>
+        </div>
+      </div>
+
+      <p class="font-body text-body-lg text-on-skip-container">
+        جمعرات کو <bdi class="font-num tabular-nums font-bold">18 mm</bdi> بارش کا امکان ہے اور کھیت میں وتر موجود ہے۔
+      </p>
+
+      <div class="flex items-center gap-gutter-sm">
+        <svg class="w-5 h-5 text-skip shrink-0 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle><path d="M12 7v10"></path><path d="M9 10h6"></path>
+        </svg>
+        <span class="font-body text-body-lg font-bold text-skip">بچت: <bdi class="font-num tabular-nums">4,500</bdi> روپے</span>
+      </div>
+
+      <!-- Single Primary Button -->
+      <button type="button" class="w-full min-h-14 rounded bg-skip text-on-skip tactile-skip-btn font-body text-body-lg font-bold flex items-center justify-center gap-gutter-sm">
+        <!-- Custom Line Icon: Speaker -->
+        <svg class="w-6 h-6 shrink-0 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+        </svg>
+        <span>آواز میں سنیں</span>
+      </button>
+    </section>
+
+    <!-- Secondary Info: Turn Countdown -->
+    <section class="apple-card rounded p-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <span class="w-11 h-11 rounded-full bg-turn-container text-turn icon-well inline-flex items-center justify-center shrink-0">
+          <!-- Canal Gate Icon -->
+          <svg class="w-6 h-6 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20V6"></path><path d="M20 20V6"></path><path d="M4 10h16"></path><path d="M9 10v10"></path><path d="M15 10v10"></path>
+          </svg>
+        </span>
+        <div class="flex flex-col">
+          <span class="font-body text-body-lg font-bold text-on-surface">اگلی واری <bdi class="font-num tabular-nums">1</bdi> دن <bdi class="font-num tabular-nums">6</bdi> گھنٹے بعد</span>
+          <span class="font-body text-body-md text-on-surface-variant">منگل رات <bdi class="font-num tabular-nums">2:30</bdi> بجے · <bdi class="font-num tabular-nums">90</bdi> منٹ</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-Day Weather Strip (Turn Day Circled) -->
+    <section class="apple-card rounded p-gutter-md flex flex-col gap-gutter-sm">
+      <span class="font-body text-body-md text-on-surface-variant px-gutter-sm">آئندہ <bdi class="font-num tabular-nums">7</bdi> دن کا موسم</span>
+      <div class="grid grid-cols-7 gap-gutter-sm text-center">
+        <div class="py-gutter-sm flex flex-col items-center gap-gutter-sm">
+          <span class="font-body text-body-md text-on-surface-variant">آج</span>
+          <svg class="w-5 h-5 text-wheat icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M2 12h2"></path><path d="M20 12h2"></path></svg>
+          <span class="font-num text-en-caption text-on-surface tabular-nums">24°</span>
+        </div>
+        <div class="py-gutter-sm rounded-full bg-turn-container ring-2 ring-turn icon-well flex flex-col items-center gap-gutter-sm">
+          <span class="font-body text-body-md font-bold text-on-turn-container">منگل</span>
+          <svg class="w-5 h-5 text-turn icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5C12 2.5 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.5-6-11.5z"></path></svg>
+          <span class="font-num text-en-caption font-bold text-on-turn-container tabular-nums">23°</span>
+        </div>
+        <div class="py-gutter-sm flex flex-col items-center gap-gutter-sm">
+          <span class="font-body text-body-md text-on-surface-variant">بدھ</span>
+          <svg class="w-5 h-5 text-on-surface-variant icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 9a4.5 4.5 0 0 1 .5 10z"></path></svg>
+          <span class="font-num text-en-caption text-on-surface tabular-nums">22°</span>
+        </div>
+        <div class="py-gutter-sm flex flex-col items-center gap-gutter-sm">
+          <span class="font-body text-body-md font-bold text-primary">جمعرات</span>
+          <svg class="w-5 h-5 text-primary icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 16H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 6a4.5 4.5 0 0 1 .5 10z"></path><path d="M9 19v2"></path><path d="M13 19v2"></path></svg>
+          <span class="font-num text-en-caption font-bold text-primary tabular-nums">18m</span>
+        </div>
+        <div class="py-gutter-sm flex flex-col items-center gap-gutter-sm">
+          <span class="font-body text-body-md text-on-surface-variant">جمعہ</span>
+          <svg class="w-5 h-5 text-primary icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 16H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 6a4.5 4.5 0 0 1 .5 10z"></path><path d="M11 19v2"></path></svg>
+          <span class="font-num text-en-caption text-on-surface tabular-nums">4m</span>
+        </div>
+        <div class="py-gutter-sm flex flex-col items-center gap-gutter-sm">
+          <span class="font-body text-body-md text-on-surface-variant">ہفتہ</span>
+          <svg class="w-5 h-5 text-wheat icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M2 12h2"></path><path d="M20 12h2"></path></svg>
+          <span class="font-num text-en-caption text-on-surface tabular-nums">21°</span>
+        </div>
+        <div class="py-gutter-sm flex flex-col items-center gap-gutter-sm">
+          <span class="font-body text-body-md text-on-surface-variant">اتوار</span>
+          <svg class="w-5 h-5 text-wheat icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M2 12h2"></path><path d="M20 12h2"></path></svg>
+          <span class="font-num text-en-caption text-on-surface tabular-nums">22°</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 Small Water-Tank Gauges (One per Field) -->
+    <section class="grid grid-cols-2 gap-gutter-md">
+      <div class="apple-card rounded p-gutter-md flex items-center gap-gutter-md">
+        <div class="relative w-10 h-16 rounded-md tank-vessel overflow-hidden flex flex-col justify-end shrink-0">
+          <div class="relative w-full tank-fill-blue" style="height: 64%;">
+            <svg class="absolute -top-1.5 inset-x-0 w-full h-2 text-primary" viewBox="0 0 40 8" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 4 Q 10 1, 20 4 T 40 4" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-body text-body-md font-bold text-on-surface">گندم</span>
+          <span class="font-num text-en-body font-bold text-primary tabular-nums">64%</span>
+        </div>
+      </div>
+      <div class="apple-card rounded p-gutter-md flex items-center gap-gutter-md">
+        <div class="relative w-10 h-16 rounded-md tank-vessel overflow-hidden flex flex-col justify-end shrink-0">
+          <div class="relative w-full tank-fill-run" style="height: 38%;">
+            <svg class="absolute -top-1.5 inset-x-0 w-full h-2 text-run" viewBox="0 0 40 8" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 4 Q 10 1, 20 4 T 40 4" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-body text-body-md font-bold text-on-surface">گنا</span>
+          <span class="font-num text-en-body font-bold text-run tabular-nums">38%</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

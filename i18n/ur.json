@@ -1,0 +1,90 @@
+{
+  "appName": "نہری پلانر",
+  "header": {
+    "todayTitle": "آج کا فیصلہ",
+    "farmerContext": "حاجی غلام رسول · ساہیوال",
+    "acresSuffix": "ایکڑ",
+    "langSwitchLabel": "زبان تبدیل کریں",
+    "langUrdu": "اردو",
+    "langEn": "EN"
+  },
+  "verdict": {
+    "skip": {
+      "headline": "آج رات ٹیوب ویل نہ چلائیں",
+      "badge": "ڈیزل بچائیں"
+    },
+    "run": {
+      "headline": "آج رات ٹیوب ویل چلائیں",
+      "badge": "فصل کو پانی ضروری ہے"
+    },
+    "turn": {
+      "headline": "آج نہری واری کا دن ہے",
+      "badge": "نہری پانی"
+    },
+    "alert": {
+      "headline": "فوری توجہ درکار ہے",
+      "badge": "خطرہ"
+    },
+    "savingPrefix": "کی بچت",
+    "rupees": "روپے",
+    "dieselUnit": "لیٹر ڈیزل",
+    "listen": "سنیں",
+    "listening": "آواز چل رہی ہے...",
+    "replay": "دوبارہ سنیں",
+    "ok": "ٹھیک ہے",
+    "okConfirmed": "محفوظ ہو گیا",
+    "overrideRun": "میں پھر بھی چلاؤں گا",
+    "howDecidedLink": "فیصلہ کیسے ہوا؟"
+  },
+  "turn": {
+    "nextTurnLabel": "اگلی واری",
+    "dayName": "منگل رات",
+    "inPrefix": "باقی",
+    "days": "دن",
+    "hours": "گھنٹے",
+    "minutes": "منٹ",
+    "canalBadge": "نہری پانی"
+  },
+  "weather": {
+    "title": "دن کا موسم",
+    "turnTag": "واری",
+    "rainUnit": "mm",
+    "days": {
+      "today": "آج",
+      "tue": "منگل",
+      "wed": "بدھ",
+      "thu": "جمعرات",
+      "fri": "جمعہ",
+      "sat": "ہفتہ",
+      "sun": "اتوار"
+    }
+  },
+  "tanks": {
+    "sectionTitle": "پانی کھاتہ",
+    "stressLabel": "کم پانی کی حد",
+    "moistureDays": "دن کا وتر باقی",
+    "acres": "ایکڑ",
+    "crops": {
+      "wheat": "گندم",
+      "sugarcane": "گنا"
+    },
+    "stage": {
+      "wheat": "جڑ بننے کا مرحلہ",
+      "sugarcane": "بڑھوتری کا مرحلہ"
+    }
+  },
+  "trace": {
+    "stepPrefix": "مرحلہ",
+    "statusDone": "مکمل",
+    "expandDetails": "تفصیل دیکھیں",
+    "hideDetails": "تفصیل چھپائیں"
+  },
+  "nav": {
+    "today": "آج",
+    "myTurn": "میری واری",
+    "speak": "بولیں",
+    "myFields": "میرے کھیت",
+    "savings": "بچت",
+    "voiceListening": "آواز سے بات کریں — جلد دستیاب"
+  }
+}

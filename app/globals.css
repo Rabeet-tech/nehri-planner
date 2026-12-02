@@ -1,26 +1,53 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "../styles/tokens.css";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-field: #FBF7EE;
+  --color-ink: #1F2421;
+  --color-ink-muted: #4A524D;
+  --color-water: #0B6E99;
+  --color-water-fill: #E0F2FE;
+  --color-wheat: #C8A13A;
+  --color-skip: #1565C0;
+  --color-skip-fill: #E3F0FB;
+  --color-skip-ink: #0D47A1;
+  --color-run: #B45309;
+  --color-run-fill: #FDF0DC;
+  --color-run-ink: #78350F;
+  --color-turn: #0F766E;
+  --color-turn-fill: #DDF3EF;
+  --color-turn-ink: #0B4F4A;
+  --color-alert: #B91C1C;
+  --color-alert-fill: #FDE7E7;
+  --color-alert-ink: #7F1D1D;
+  --color-surface-low: #F4EFE2;
+  --color-surface-card: #ECE5D4;
+  --color-outline: #8C8577;
+  --color-outline-variant: #E2DAC8;
+
+  --font-urdu: var(--font-urdu);
+  --font-sans: var(--font-sans);
+  --font-num: var(--font-sans);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: #FBF7EE;
+  color: #1F2421;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #FBF7EE;
+  color: #1F2421;
+  overflow-x: hidden;
+}
+
+/* Generous line-height for Noto Nastaliq Urdu; never clip or ellipsis Urdu */
+[lang="ur"] .urdu-copy {
+  font-family: var(--font-urdu), serif;
+  line-height: 2.1;
+}
+
+[lang="en"] .urdu-copy {
+  font-family: var(--font-sans), sans-serif;
+  line-height: 1.5;
 }

@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3. Field Water Tank (English) — Nehri Planner</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0B6E99',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0F2FE',
+        'on-primary-container': '#064461',
+        'secondary': '#0F766E',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDF3EF',
+        'on-secondary-container': '#0B4F4A',
+        'wheat': '#C8A13A',
+        'skip': '#1565C0',
+        'on-skip': '#FFFFFF',
+        'skip-container': '#E3F0FB',
+        'on-skip-container': '#0D47A1',
+        'run': '#B45309',
+        'on-run': '#FFFFFF',
+        'run-container': '#FDF0DC',
+        'on-run-container': '#78350F',
+        'turn': '#0F766E',
+        'on-turn': '#FFFFFF',
+        'turn-container': '#DDF3EF',
+        'on-turn-container': '#0B4F4A',
+        'alert': '#B91C1C',
+        'on-alert': '#FFFFFF',
+        'alert-container': '#FDE7E7',
+        'on-alert-container': '#7F1D1D',
+        'surface': '#FBF7EE',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F4EFE2',
+        'surface-container': '#ECE5D4',
+        'on-surface': '#1F2421',
+        'on-surface-variant': '#4A524D',
+        'outline': '#8C8577',
+        'outline-variant': '#E2DAC8',
+      },
+      borderRadius: {
+        'DEFAULT': '20px',
+        'md': '20px',
+        'lg': '20px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+        'en': ['"Inter"', 'sans-serif'],
+        'num': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '68px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '60px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '60px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '46px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '38px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '32px', fontWeight: '400' }],
+        'en-headline': ['28px', { lineHeight: '34px', fontWeight: '700' }],
+        'en-title': ['22px', { lineHeight: '28px', fontWeight: '700' }],
+        'en-body': ['18px', { lineHeight: '26px', fontWeight: '500' }],
+        'en-caption': ['15px', { lineHeight: '22px', fontWeight: '500' }],
+        'num-lg': ['32px', { lineHeight: '38px', fontWeight: '700' }],
+        'num-md': ['18px', { lineHeight: '24px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'tank-level': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tank-level': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tank-level': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .apple-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF6EC 100%);
+      border: 1px solid rgba(226, 218, 200, 0.75);
+      box-shadow: 0 10px 26px rgba(112, 96, 68, 0.095), 0 2px 6px rgba(112, 96, 68, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .apple-soft {
+      background: #EFE9DA;
+      border: 1px solid rgba(210, 200, 180, 0.55);
+      box-shadow: inset 0 2px 5px rgba(112, 96, 68, 0.11), 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .tactile-keycap {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F2ECE0 100%);
+      border: 1px solid rgba(226, 218, 200, 0.85);
+      box-shadow: 0 3px 8px rgba(112, 96, 68, 0.11), 0 1px 2px rgba(112, 96, 68, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .icon-well {
+      box-shadow: 0 3px 8px rgba(112, 96, 68, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .icon-depth {
+      filter: drop-shadow(0 1px 1.5px rgba(112, 96, 68, 0.22));
+    }
+    .tank-vessel {
+      background: #EFE9DA;
+      border: 1.5px solid #D9D0BC;
+      box-shadow: inset 4px 0 8px rgba(255, 255, 255, 0.70), inset 0 5px 12px rgba(112, 96, 68, 0.15), 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .tank-fill-blue {
+      background: linear-gradient(180deg, rgba(11, 110, 153, 0.26) 0%, rgba(11, 110, 153, 0.48) 100%);
+    }
+    .tank-badge-shadow {
+      box-shadow: 0 4px 12px rgba(112, 96, 68, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-en antialiased overflow-x-hidden">
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col px-page-margin py-gutter-lg gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header with EN / اردو Rocker Switch -->
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-10 h-10 rounded-full tactile-keycap text-on-surface inline-flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </span>
+        <div class="flex flex-col">
+          <h1 class="text-en-title font-bold text-on-surface">Field Water Tank</h1>
+          <span class="text-en-caption text-on-surface-variant">Wheat · Crown root stage</span>
+        </div>
+      </div>
+      <div class="apple-soft rounded-full p-1 inline-flex items-center gap-1 shrink-0" aria-label="Language switch">
+        <span class="px-2.5 py-0.5 rounded-full tactile-keycap text-en-caption font-bold text-on-surface">EN</span>
+        <span class="px-2.5 py-0.5 rounded-full text-en-caption text-on-surface-variant">اردو</span>
+      </div>
+    </header>
+
+    <!-- Dominant Focal Point: Large Water Tank -->
+    <section class="apple-card rounded p-gutter-xl flex flex-col items-center gap-gutter-lg">
+      <div class="flex items-stretch justify-center gap-2">
+        <!-- External Sight-Glass Scale (High Contrast) -->
+        <div class="flex flex-col justify-between py-4 items-end select-none" aria-hidden="true">
+          <span class="text-en-caption font-bold text-on-surface-variant tabular-nums">100mm</span>
+          <span class="text-en-caption font-bold text-on-surface-variant tabular-nums">75mm</span>
+          <span class="text-en-caption font-bold text-on-surface-variant tabular-nums">50mm</span>
+          <span class="text-en-caption font-bold text-alert tabular-nums">35mm</span>
+        </div>
+
+        <div class="relative w-52 h-64 rounded tank-vessel overflow-hidden flex flex-col justify-end">
+          <div class="relative w-full tank-fill-blue transition-all duration-tank-level" style="height: 64%;">
+            <svg class="absolute -top-2 inset-x-0 w-full h-3 text-primary" viewBox="0 0 208 12" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 6 Q 52 1, 104 6 T 208 6" fill="none" stroke="currentColor" stroke-width="2"></path>
+            </svg>
+          </div>
+          <div class="absolute inset-x-0 bottom-[35%] border-t-2 border-dashed border-alert flex justify-end px-gutter-sm">
+            <span class="bg-alert-container text-on-alert-container text-en-caption font-bold px-gutter-sm rounded-full -mt-3">Stress line</span>
+          </div>
+          <div class="absolute inset-x-0 top-6 flex items-center justify-center">
+            <span class="text-num-lg font-bold text-on-surface tabular-nums bg-surface-container-lowest tank-badge-shadow px-gutter-md py-gutter-sm rounded-full">64%</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-en-body text-on-surface text-center">
+        Enough soil moisture for <span class="font-bold tabular-nums">5 days</span>
+      </p>
+    </section>
+
+    <!-- Secondary Info: What Filled & Drained It -->
+    <section class="apple-card rounded p-gutter-lg flex flex-col gap-gutter-md">
+      <h2 class="text-en-body font-bold text-on-surface">This week&#39;s balance</h2>
+
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm text-turn">
+          <svg class="w-5 h-5 shrink-0 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20V6"></path><path d="M20 20V6"></path><path d="M4 10h16"></path><path d="M9 10v10"></path><path d="M15 10v10"></path>
+          </svg>
+          <span class="text-en-caption text-on-surface">Canal turn</span>
+        </div>
+        <span class="text-en-body font-bold text-turn tabular-nums">+42 mm</span>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm text-primary">
+          <svg class="w-5 h-5 shrink-0 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.5 16H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 6a4.5 4.5 0 0 1 .5 10z"></path><path d="M9 19v2"></path><path d="M13 19v2"></path>
+          </svg>
+          <span class="text-en-caption text-on-surface">Rain</span>
+        </div>
+        <span class="text-en-body font-bold text-primary tabular-nums">+8 mm</span>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm text-skip">
+          <svg class="w-5 h-5 shrink-0 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="8" width="12" height="10" rx="2"></rect><path d="M16 13h3a2 2 0 0 1 2 2v3"></path>
+          </svg>
+          <span class="text-en-caption text-on-surface">Tubewell</span>
+        </div>
+        <span class="text-en-body font-bold text-on-surface-variant tabular-nums">0 mm</span>
+      </div>
+
+      <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+        <div class="flex items-center gap-gutter-sm text-run">
+          <svg class="w-5 h-5 shrink-0 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M2 12h2"></path><path d="M20 12h2"></path>
+          </svg>
+          <span class="text-en-caption text-on-surface">Heat &amp; crop use (ET)</span>
+        </div>
+        <span class="text-en-body font-bold text-run tabular-nums">-18 mm</span>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,176 @@
+import ur from "./ur.json";
+import en from "./en.json";
+
+export type Locale = "ur" | "en";
+export type Dictionary = typeof ur;
+
+export const dictionaries: Record<Locale, Dictionary> = {
+  ur,
+  en,
+};
+
+export type VerdictAction = "skip" | "run" | "turn" | "alert";
+
+export interface AgentTraceStep {
+  id: string;
+  stepNumber: number;
+  title: {
+    ur: string;
+    en: string;
+  };
+  summary: {
+    ur: string;
+    en: string;
+  };
+  metrics: {
+    label: { ur: string; en: string };
+    value: string;
+  }[];
+  status: "done";
+}
+
+export interface IrrigationRecommendation {
+  action: VerdictAction;
+  hours: number;
+  saving: {
+    pkr: number;
+    litres: number;
+  };
+  reason: {
+    ur: string;
+    en: string;
+  };
+  audioUrl: string | null;
+  trace: AgentTraceStep[];
+}
+
+export interface WeatherDay {
+  key: keyof Dictionary["weather"]["days"];
+  tempC: number;
+  rainMm?: number;
+  condition: "sun" | "cloud" | "rain" | "turn";
+  isCanalTurn?: boolean;
+}
+
+export interface CropTankData {
+  id: "wheat" | "sugarcane";
+  acres: number;
+  moisturePercent: number;
+  stressThresholdPercent: number;
+  daysRemaining: number;
+  variant: "water" | "run";
+}
+
+export interface FarmDemoState {
+  farmer: {
+    totalAcres: number;
+    canalTurnTime: string;
+    canalTurnDurationMin: number;
+    hoursUntilTurn: number;
+  };
+  recommendation: IrrigationRecommendation;
+  weatherStrip: WeatherDay[];
+  tanks: CropTankData[];
+}
+
+export const SAHIWAL_DEMO_STATE: FarmDemoState = {
+  farmer: {
+    totalAcres: 12,
+    canalTurnTime: "2:30",
+    canalTurnDurationMin: 90,
+    hoursUntilTurn: 30,
+  },
+  recommendation: {
+    action: "skip",
+    hours: 0,
+    saving: {
+      pkr: 4500,
+      litres: 13,
+    },
+    reason: {
+      ur: "جمعرات کو 18 mm بارش متوقع ہے اور منگل رات 2:30 بجے نہری واری آ رہی ہے۔ کھیت میں ابھی وتر موجود ہے۔",
+      en: "18 mm rain is forecast Thursday, and your canal turn arrives Tuesday night at 2:30 AM. Your soil still holds moisture.",
+    },
+    audioUrl: null,
+    trace: [
+      {
+        id: "schedule-weather",
+        stepNumber: 1,
+        title: {
+          ur: "1. موسم اور واری",
+          en: "1. Schedule & Weather",
+        },
+        summary: {
+          ur: "منگل رات 2:30 بجے 90 منٹ کی نہری واری اور جمعرات کو 18 mm بارش متوقع ہے۔",
+          en: "90-minute canal turn Tuesday 2:30 AM, plus 18 mm rainfall forecast Thursday.",
+        },
+        metrics: [
+          { label: { ur: "نہری واری", en: "Canal turn" }, value: "Tue 2:30 AM" },
+          { label: { ur: "جمعرات بارش", en: "Thu rain" }, value: "18 mm" },
+        ],
+        status: "done",
+      },
+      {
+        id: "crop-water-need",
+        stepNumber: 2,
+        title: {
+          ur: "2. فصل کی پیاس",
+          en: "2. Crop Water-Need",
+        },
+        summary: {
+          ur: "گندم میں 64% (5 دن کا وتر) اور گنے میں 38% (کم پانی کی حد 35% سے اوپر) نمی موجود ہے۔",
+          en: "Wheat holds 64% moisture (5 days) and Sugarcane holds 38% (above 35% stress line).",
+        },
+        metrics: [
+          { label: { ur: "گندم", en: "Wheat" }, value: "64%" },
+          { label: { ur: "گنا", en: "Sugarcane" }, value: "38%" },
+        ],
+        status: "done",
+      },
+      {
+        id: "action-alert",
+        stepNumber: 3,
+        title: {
+          ur: "3. فیصلہ اور اطلاع",
+          en: "3. Action & Alert",
+        },
+        summary: {
+          ur: "آج رات ڈیزل ٹیوب ویل بند رکھنے سے 4,500 روپے اور 13 لیٹر ڈیزل کی بچت ہوگی۔",
+          en: "Skipping tonight's diesel tubewell saves Rs 4,500 and 13 L of diesel.",
+        },
+        metrics: [
+          { label: { ur: "بچت", en: "Saving" }, value: "Rs 4,500" },
+          { label: { ur: "ڈیزل", en: "Diesel" }, value: "13 L" },
+        ],
+        status: "done",
+      },
+    ],
+  },
+  weatherStrip: [
+    { key: "today", tempC: 24, condition: "sun" },
+    { key: "tue", tempC: 23, condition: "turn", isCanalTurn: true },
+    { key: "wed", tempC: 22, condition: "cloud" },
+    { key: "thu", tempC: 19, rainMm: 18, condition: "rain" },
+    { key: "fri", tempC: 20, rainMm: 4, condition: "rain" },
+    { key: "sat", tempC: 21, condition: "sun" },
+    { key: "sun", tempC: 22, condition: "sun" },
+  ],
+  tanks: [
+    {
+      id: "wheat",
+      acres: 7,
+      moisturePercent: 64,
+      stressThresholdPercent: 35,
+      daysRemaining: 5,
+      variant: "water",
+    },
+    {
+      id: "sugarcane",
+      acres: 5,
+      moisturePercent: 38,
+      stressThresholdPercent: 35,
+      daysRemaining: 2,
+      variant: "run",
+    },
+  ],
+};
