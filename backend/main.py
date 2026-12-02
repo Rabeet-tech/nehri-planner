@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from google.adk.cli.fast_api import get_fast_api_app
 from pydantic import BaseModel, Field
 
-from nehri_agent.action_alert import AUDIO_DIR, build_action_alert, synthesize_voice
+from nehri_agent.action_alert import AUDIO_DIR, build_action_alert, is_mock_ai, synthesize_voice
 from nehri_agent.agent import run_coordinator
 from nehri_agent.schedule_weather import PKT
 
@@ -18,6 +18,8 @@ from nehri_agent.schedule_weather import PKT
 os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "TRUE")
 os.environ.setdefault("GOOGLE_CLOUD_PROJECT", "nehri-planner")
 os.environ.setdefault("GOOGLE_CLOUD_LOCATION", "us-central1")
+# Default USE_MOCK_AI=TRUE locally so Vertex AI & Cloud TTS are never called until credit is redeemed.
+os.environ.setdefault("USE_MOCK_AI", "TRUE")
 
 AGENT_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -82,6 +84,7 @@ async def _handle_plan(payload: PlanRequest, request: Request) -> dict:
             "message": chosen_msg,
             "audio_url": f"{base_url}/audio/{tts['filename']}",
             "audio_source": tts["audio_source"],
+            "mock_ai": is_mock_ai(),
             "cached": True,
         }
 
@@ -125,6 +128,7 @@ async def _handle_plan(payload: PlanRequest, request: Request) -> dict:
         "message": alert["message"],
         "audio_url": f"{base_url}/audio/{alert['audio']['filename']}",
         "audio_source": alert["audio"]["audio_source"],
+        "mock_ai": is_mock_ai(),
         "cached": False,
     }
 

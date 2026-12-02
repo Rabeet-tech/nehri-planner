@@ -14,6 +14,17 @@ AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio_cache"
 AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
 
+def is_mock_ai() -> bool:
+    """Return True when USE_MOCK_AI=TRUE (default locally) or GEMINI_ENABLED=false."""
+    use_mock = os.environ.get("USE_MOCK_AI", "TRUE").strip().lower() in {"1", "true", "yes"}
+    gemini_enabled = os.environ.get("GEMINI_ENABLED", "true").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
+    return use_mock or not gemini_enabled
+
+
 def calculate_pump_saving(
     verdict: str,
     pump_type: str = "diesel",
@@ -180,7 +191,10 @@ def synthesize_voice(text: str, language: str = "ur") -> dict:
             "audio_source": "google_cloud_tts",
         }
 
-    tts_enabled = os.environ.get("TTS_ENABLED", "true").strip().lower() in {"1", "true", "yes"}
+    tts_enabled = (
+        not is_mock_ai()
+        and os.environ.get("TTS_ENABLED", "true").strip().lower() in {"1", "true", "yes"}
+    )
     if tts_enabled:
         try:
             from google.cloud import texttospeech
@@ -210,7 +224,7 @@ def synthesize_voice(text: str, language: str = "ur") -> dict:
         except Exception as exc:
             fallback_reason = type(exc).__name__
     else:
-        fallback_reason = "TTS_ENABLED=false"
+        fallback_reason = "USE_MOCK_AI=TRUE" if is_mock_ai() else "TTS_ENABLED=false"
 
     # Separate filename so real Cloud TTS replaces it automatically once billing opens.
     placeholder_name = f"placeholder_{digest}.wav"
@@ -281,12 +295,7 @@ async def build_action_alert(
     )
     messages = _fallback_bilingual_messages(verdict=verdict, reason=reason, saving=saving)
 
-    gemini_enabled = os.environ.get("GEMINI_ENABLED", "true").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-    }
-    if gemini_enabled:
+    if not is_mock_ai():
         prompt = (
             f"Verdict: {verdict}\n"
             f"Crop: {crop}\n"

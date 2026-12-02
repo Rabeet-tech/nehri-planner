@@ -10,7 +10,7 @@ from google.adk.runners import InMemoryRunner
 from google.adk.tools.agent_tool import AgentTool
 from google.genai import types
 
-from .action_alert import action_alert_agent
+from .action_alert import action_alert_agent, is_mock_ai
 from .crop_water_need import check_crop_water_need, crop_water_need_agent
 from .schedule_weather import (
     PKT,
@@ -165,17 +165,12 @@ async def run_coordinator(
     )
     fallback_reason = water_need["reason"]
 
-    # Step 3: Coordinator LLM synthesis via Google ADK (respects GEMINI_ENABLED kill switch)
-    gemini_enabled = os.environ.get("GEMINI_ENABLED", "true").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-    }
+    # Step 3: Coordinator LLM synthesis via Google ADK (skipped when USE_MOCK_AI=TRUE)
     verdict = fallback_verdict
     reason = fallback_reason
-    mode = "deterministic_fallback"
+    mode = "mock_ai" if is_mock_ai() else "deterministic_fallback"
 
-    if gemini_enabled and forecast_override is None:
+    if not is_mock_ai() and forecast_override is None:
         t2 = time.perf_counter()
         prompt = (
             f"Farm '{farm_id}' at lat={latitude}, lng={longitude}. "
@@ -234,7 +229,7 @@ async def run_coordinator(
         trace.append(
             {
                 "agent": "nehri_planner_agent",
-                "summary": "Coordinator merged sub-agent tool results (GEMINI_ENABLED=false or override)",
+                "summary": "Coordinator merged sub-agent tool results (USE_MOCK_AI=TRUE)",
                 "finding": f"{verdict}: {reason}",
                 "ms": 0,
             }

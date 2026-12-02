@@ -2,9 +2,8 @@
 
 import os
 
-# Keep GEMINI_ENABLED=false for offline/credit-free local testing while billing is in backlog.
-# Set GEMINI_ENABLED=true once your hackathon billing account is active to run live Vertex AI!
-os.environ.setdefault("GEMINI_ENABLED", "false")
+# Keep USE_MOCK_AI=TRUE until the $5 hackathon credit is redeemed.
+os.environ.setdefault("USE_MOCK_AI", "TRUE")
 
 from nehri_agent.agent import run_coordinator_sync
 

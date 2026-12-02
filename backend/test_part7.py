@@ -7,8 +7,8 @@ import sys
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-# Keep GEMINI_ENABLED=false while hackathon billing is in backlog so local tests stay instant & free.
-os.environ.setdefault("GEMINI_ENABLED", "false")
+# Keep USE_MOCK_AI=TRUE until the $5 hackathon credit is redeemed.
+os.environ.setdefault("USE_MOCK_AI", "TRUE")
 
 from fastapi.testclient import TestClient
 
