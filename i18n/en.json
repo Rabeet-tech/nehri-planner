@@ -87,8 +87,7 @@
     "myTurn": "My Turn",
     "speak": "Speak",
     "myFields": "My Fields",
-    "savings": "Savings",
-    "voiceListening": "Voice assistant — coming soon"
+    "savings": "Savings"
   },
   "alert": {
     "openAlert": "Tonight's alert",
@@ -118,5 +117,22 @@
     "rawTraceTitle": "Raw agent trace",
     "rawTraceHint": "For judges and agronomists — each agent's actual output",
     "listenSummary": "Listen to why"
+  },
+  "field": {
+    "titleLine": "{crop} water tank",
+    "metaLine": "{n} acres · {stage}",
+    "enoughFor": "Enough soil moisture for {n} days",
+    "balanceTitle": "This week's balance",
+    "canal": "Canal turn",
+    "rain": "Rain",
+    "tubewell": "Tubewell",
+    "et": "Heat & crop use",
+    "net": "Net change",
+    "adviceTitle": "Advice",
+    "advice": {
+      "wheat": "Wheat has enough water. Skip the tubewell and wait for Tuesday's canal turn.",
+      "sugarcane": "Sugarcane is close to its stress line. Give it the canal water first on Tuesday."
+    },
+    "tankLabel": "Water in the soil"
   }
 }

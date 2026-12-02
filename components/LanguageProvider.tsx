@@ -124,10 +124,13 @@ export function Tpl({
   text,
   values,
   valueClassName = "",
+  plainKeys = [],
 }: {
   text: string;
   values: Record<string, React.ReactNode>;
   valueClassName?: string;
+  /** Keys whose values are already in the page language (e.g. a crop name): not isolated. */
+  plainKeys?: string[];
 }) {
   const parts = text.split(/(\{\w+\})/g);
   return (
@@ -135,6 +138,9 @@ export function Tpl({
       {parts.map((part, index) => {
         const match = part.match(/^\{(\w+)\}$/);
         if (match && match[1] in values) {
+          if (plainKeys.includes(match[1])) {
+            return <React.Fragment key={index}>{values[match[1]]}</React.Fragment>;
+          }
           return (
             <Bdi key={index} className={valueClassName}>
               {values[match[1]]}

@@ -40,7 +40,11 @@ export default function TodayPage() {
           </h2>
           <div className="grid grid-cols-2 gap-3">
             {state.tanks.map((tank) => (
-              <PaniKhataTank key={tank.id} tank={tank} />
+              <PaniKhataTank
+                key={tank.id}
+                tank={tank}
+                href={`/field?crop=${tank.id}${locale === "en" ? "&lang=en" : ""}`}
+              />
             ))}
           </div>
         </section>

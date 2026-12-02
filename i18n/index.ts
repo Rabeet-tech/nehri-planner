@@ -64,6 +64,10 @@ export interface CropTankData {
   stressThresholdPercent: number;
   daysRemaining: number;
   variant: "water" | "run";
+  /** Root-zone water the soil can hold, in mm (top of the tank). */
+  capacityMm: number;
+  /** This week's water balance in mm: what filled and drained the tank. */
+  balance: { canal: number; rain: number; tubewell: number; et: number };
 }
 
 export interface FarmDemoState {
@@ -174,6 +178,8 @@ export const SAHIWAL_DEMO_STATE: FarmDemoState = {
       stressThresholdPercent: 35,
       daysRemaining: 5,
       variant: "water",
+      capacityMm: 100,
+      balance: { canal: 42, rain: 8, tubewell: 0, et: -18 },
     },
     {
       id: "sugarcane",
@@ -182,6 +188,8 @@ export const SAHIWAL_DEMO_STATE: FarmDemoState = {
       stressThresholdPercent: 35,
       daysRemaining: 2,
       variant: "run",
+      capacityMm: 120,
+      balance: { canal: 30, rain: 8, tubewell: 0, et: -26 },
     },
   ],
 };
