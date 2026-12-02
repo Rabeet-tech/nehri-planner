@@ -172,5 +172,37 @@
     "sendWhatsApp": "Open WhatsApp",
     "close": "Close",
     "bigLitresShort": "{n}M litres"
+  },
+  "voice": {
+    "title": "Ask by voice",
+    "subtitle": "Urdu or English — the way you'd normally talk",
+    "holdHint": "Hold the mic and speak",
+    "trySaying": "Try saying",
+    "examples": [
+      "Okay, skip it",
+      "The soil is dry",
+      "When is my next turn?",
+      "When will it rain?"
+    ],
+    "you": "You",
+    "app": "Nehri Planner",
+    "routedTo": "Answered by:",
+    "agents": {
+      "scheduleWeather": "Schedule & Weather agent",
+      "cropWater": "Crop Water-Need agent",
+      "actionAlert": "Action & Alert agent"
+    },
+    "answers": {
+      "confirmSkip": "Done. The tubewell stays off tonight. Rs {pkr} saved and added to your ledger.",
+      "override": "Okay, your call. If you run it, keep it under {hours} hours.",
+      "soilDry": "Thanks, that helps. We've lowered the sugarcane field's moisture estimate. Give sugarcane an extra half hour on Tuesday's turn.",
+      "nextTurn": "Your next canal turn is Tuesday night at {time} AM, for {min} minutes.",
+      "rain": "{mm} mm of rain is expected on Thursday. That's why you don't need the tubewell tonight.",
+      "savings": "You've saved Rs {pkr} so far this season.",
+      "unknown": "Sorry, I didn't understand. Try tapping one of the examples below."
+    },
+    "changeChip": "{v} min · sugarcane",
+    "ledgerChip": "{pkr} saved",
+    "clear": "New question"
   }
 }

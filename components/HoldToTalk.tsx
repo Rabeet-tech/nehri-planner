@@ -194,6 +194,16 @@ export function HoldToTalk({ onResult, fallbackText, layout = "inline", idleLabe
   if (layout === "hero") {
     return (
       <div className="flex flex-col items-center gap-3">
+        <div className="h-8 flex items-center gap-1" aria-hidden="true">
+          {recording &&
+            [10, 18, 26, 14, 30, 20, 12, 24, 16, 28, 12].map((h, i) => (
+              <span
+                key={i}
+                className="w-1 rounded-full bg-alert wave-bar"
+                style={{ height: `${h}px`, animationDelay: `${i * 0.08}s` }}
+              />
+            ))}
+        </div>
         {button}
         <div className="flex flex-col items-center gap-0.5 min-h-[3.5rem]">
           <span

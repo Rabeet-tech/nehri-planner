@@ -28,7 +28,7 @@ const SIDE_ITEMS: { start: NavItem[]; end: NavItem[] } = {
   ],
 };
 
-const VOICE_HREF = "/alert";
+const VOICE_HREF = "/voice";
 
 /**
  * Five-slot bottom bar with a raised centre mic. Order follows reading

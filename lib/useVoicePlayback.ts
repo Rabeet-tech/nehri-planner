@@ -18,7 +18,12 @@ interface Options {
  *   on phones with no Urdu voice installed.
  * Exposes `progress` (0..1) so waveforms can follow along.
  */
+/** Only one voice plays at a time across the whole app. */
+const PLAY_EVENT = "nehri-voice-play";
+let nextPlayerId = 1;
+
 export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange }: Options) {
+  const [playerId] = useState(() => nextPlayerId++);
   const [playing, setPlayingState] = useState(false);
   const [progress, setProgress] = useState(0);
   const [durationSec, setDurationSec] = useState(() => estimateSeconds(speechText));
@@ -81,6 +86,7 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
   const play = useCallback(() => {
     stop();
     setProgress(0);
+    window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: playerId }));
 
     if (audioUrl && typeof Audio !== "undefined") {
       const audio = new Audio(audioUrl);
@@ -125,7 +131,23 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
       if (synth.getVoices().length > 0) return;
     }
     timerRef.current = window.setTimeout(finish, seconds * 1000);
-  }, [audioUrl, finish, locale, runClock, setPlaying, speechText, stop]);
+  }, [audioUrl, finish, locale, playerId, runClock, setPlaying, speechText, stop]);
+
+  // When another player starts, this one goes quiet (without cancelling the
+  // shared speech engine, which now belongs to the other player).
+  useEffect(() => {
+    const onOtherPlay = (e: Event) => {
+      if ((e as CustomEvent<number>).detail === playerId) return;
+      clearTimers();
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      setPlaying(false);
+    };
+    window.addEventListener(PLAY_EVENT, onOtherPlay);
+    return () => window.removeEventListener(PLAY_EVENT, onOtherPlay);
+  }, [clearTimers, playerId, setPlaying]);
 
   const toggle = useCallback(() => {
     if (playing) {
