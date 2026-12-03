@@ -113,7 +113,7 @@ def get_turns(farm_id: str = "default") -> dict:
     Returns:
         Dictionary listing the farm's weekly turns and next turn window.
     """
-    turns = _TURNS_BY_FARM.get(farm_id, [])
+    turns = _TURNS_BY_FARM.get(farm_id) or _TURNS_BY_FARM.get("demo-sahiwal", [])
     enriched = [
         {**turn, "next_turn_at": _next_turn_iso(turn["day"], turn["start_time"])}
         for turn in turns
@@ -233,7 +233,7 @@ def get_forecast(latitude: float, longitude: float) -> dict:
 
 schedule_weather_agent = Agent(
     name="schedule_weather_agent",
-    model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+    model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
     description="Manages a farmer's weekly canal turns (warabandi) and checks the 7-day weather forecast.",
     instruction=(
         "You are the Schedule & Weather specialist for Nehri Planner. "

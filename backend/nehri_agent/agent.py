@@ -30,17 +30,18 @@ _ACTION_TO_VERDICT = {
 
 root_agent = Agent(
     name="nehri_planner_agent",
-    model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+    model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
     description="Coordinator agent that runs Schedule & Weather, then Crop Water-Need, and returns one irrigation verdict.",
     instruction=(
         "You are Nehri, the root coordinator for Nehri Planner. "
-        "Follow this exact sequence for every farm request:\n"
-        "1. Call schedule_weather_agent first to check the farmer's next canal turn and 7-day forecast.\n"
-        "2. Call crop_water_need_agent second with the crop, growth stage, today's soil water, and forecast.\n"
-        "3. Return ONLY a JSON object with these keys:\n"
+        "If Schedule & Weather and Crop Water-Need tool findings are already provided in the prompt, "
+        "use those exact findings directly without calling tools again; otherwise call "
+        "schedule_weather_agent first and crop_water_need_agent second.\n"
+        "Return ONLY a JSON object with these keys:\n"
         '   - "verdict": must be exactly one of "water tonight", "skip", or "wait for canal turn"\n'
         '   - "reason_ur": one short, plain Urdu sentence explaining why (respectful آپ, Western digits)\n'
         '   - "reason_en": one short, plain English sentence explaining why\n'
+        "Follow the Crop Water-Need suggested_action unless there is a safety conflict. "
         "No model scores; never advise skipping a canal turn; a critical growth stage beats a saving."
     ),
     tools=[
@@ -177,10 +178,12 @@ async def run_coordinator(
     if not is_mock_ai() and forecast_override is None:
         t2 = time.perf_counter()
         prompt = (
-            f"Farm '{farm_id}' at lat={latitude}, lng={longitude}. "
-            f"Crop: {crop}, growth_stage: {growth_stage}, soil_type: {soil_type}, "
-            f"today's soil_water_mm: {soil_water_mm}. "
-            "Run Schedule & Weather then Crop Water-Need and return JSON with verdict and one-line reason."
+            f"Farm '{farm_id}' at lat={latitude}, lng={longitude}.\n"
+            f"Schedule & Weather finding: Next canal turn is {next_turn['day']} at {next_turn['start_time']} "
+            f"(in {days_until_turn} day(s)), likely rain before turn: {rain_ahead} mm.\n"
+            f"Crop Water-Need finding: {json.dumps(water_need, ensure_ascii=False)}\n"
+            "Synthesize these findings directly (do not re-call tools) and return ONLY JSON "
+            'with "verdict", "reason_ur", and "reason_en".'
         )
         try:
             runner = InMemoryRunner(agent=root_agent, app_name="nehri_planner")

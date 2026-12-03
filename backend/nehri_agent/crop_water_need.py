@@ -206,7 +206,7 @@ def check_crop_water_need(
 
 crop_water_need_agent = Agent(
     name="crop_water_need_agent",
-    model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+    model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
     description="Checks crop water need before the next canal turn using soil water, growth stage, and weather forecast.",
     instruction=(
         "You are the Crop Water-Need specialist for Nehri Planner. "

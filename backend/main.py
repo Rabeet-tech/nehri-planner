@@ -18,7 +18,9 @@ from nehri_agent.schedule_weather import PKT
 # Default to Vertex AI so Gemini calls use Google Cloud credits, never an API key.
 os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "TRUE")
 os.environ.setdefault("GOOGLE_CLOUD_PROJECT", "nehri-planner")
-os.environ.setdefault("GOOGLE_CLOUD_LOCATION", "us-central1")
+os.environ.setdefault("GOOGLE_CLOUD_LOCATION", "global")
+os.environ.setdefault("GEMINI_MODEL", "gemini-3.8-flash")
+os.environ.setdefault("GEMINI_FLASH_LITE_MODEL", "gemini-3.5-flash-lite")
 # Default USE_MOCK_AI=TRUE locally so Vertex AI & Cloud TTS are never called until credit is redeemed.
 os.environ.setdefault("USE_MOCK_AI", "TRUE")
 

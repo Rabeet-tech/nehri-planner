@@ -168,14 +168,14 @@ def _write_silent_wav(path: Path, duration_sec: float = 1.0, sample_rate: int = 
 def _try_gemini_tts(text: str, lang_key: str, digest: str) -> dict | None:
     """Try Eshal's Gemini TTS setup (Cruz friendly voice) via Vertex AI."""
     project = os.environ.get("GOOGLE_CLOUD_PROJECT", "nehri-planner")
-    preferred_model = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
+    preferred_model = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
     models_to_try = [preferred_model]
-    if "gemini-3.8-flash-tts" not in models_to_try:
-        models_to_try.insert(0, "gemini-3.8-flash-tts")
+    if "gemini-2.5-flash-tts" not in models_to_try:
+        models_to_try.append("gemini-2.5-flash-tts")
 
     preferred_voice = os.environ.get("GEMINI_TTS_VOICE", "Cruz")
     voices_to_try = [preferred_voice, "Aoede"] if preferred_voice != "Aoede" else ["Aoede"]
-    locations = [os.environ.get("GEMINI_TTS_LOCATION", "us-central1"), "global"]
+    locations = [os.environ.get("GEMINI_TTS_LOCATION", "global")]
 
     style_prefix = (
         "Read this warmly and clearly in natural Pakistani Urdu for a farmer: "
@@ -326,7 +326,7 @@ action_alert_agent = Agent(
     name="action_alert_agent",
     model=os.environ.get(
         "GEMINI_FLASH_LITE_MODEL",
-        os.environ.get("GEMINI_MODEL", "gemini-2.5-flash-lite"),
+        os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"),
     ),
     description="Turns an irrigation verdict into a short Urdu & English farmer alert with pump savings and voice audio.",
     instruction=(
