@@ -14,6 +14,8 @@ import {
   TubewellOnIcon,
 } from "./Icons";
 import { SpeakButton } from "./SpeakButton";
+import { addLedgerEntry, removeLedgerEntry } from "@/lib/ledger";
+import { PUMP } from "@/lib/pump";
 
 interface VerdictCardProps {
   recommendation: IrrigationRecommendation;
@@ -70,14 +72,34 @@ function VerdictIcon({ action }: { action: VerdictAction }) {
 
 export function VerdictCard({ recommendation, onAcknowledge }: VerdictCardProps) {
   const { locale, t } = useI18n();
+  const [entryId, setEntryId] = useState<string | null>(null);
   const [acknowledged, setAcknowledged] = useState(false);
 
   const style = VERDICT_STYLES[recommendation.action];
   const headline = t.verdict[recommendation.action].headline;
   const reason = recommendation.reason[locale];
+  // Under the headline: the agents' "why" (rain in mm…); the saving has its own chip below.
+  const why = recommendation.why?.[locale] ?? reason;
+  const hasSaving = recommendation.saving.pkr > 0;
   const formattedPkr = recommendation.saving.pkr.toLocaleString("en-US");
 
+  // OK means "I'll follow it": a skip goes into the savings ledger (tap again to undo).
   const handleOk = () => {
+    if (acknowledged) {
+      if (entryId) removeLedgerEntry(entryId);
+      setEntryId(null);
+      setAcknowledged(false);
+      return;
+    }
+    if (recommendation.action === "skip" && hasSaving) {
+      const entry = addLedgerEntry({
+        decision: "followed",
+        pkr: recommendation.saving.pkr,
+        litres: recommendation.saving.litres,
+        hours: PUMP.typicalRunHours,
+      });
+      setEntryId(entry.id);
+    }
     setAcknowledged(true);
     onAcknowledge?.();
   };
@@ -112,10 +134,11 @@ export function VerdictCard({ recommendation, onAcknowledge }: VerdictCardProps)
             : "font-sans text-[16px] leading-[1.5]"
         }`}
       >
-        <BdiText text={reason} />
+        <BdiText text={why} />
       </p>
 
       {/* Savings highlight */}
+      {hasSaving && (
       <div className="flex items-center gap-2 rounded-[14px] bg-white/75 px-3.5 py-2 border border-wheat/40">
         <CoinIcon className="w-5 h-5 text-wheat shrink-0" />
         <p
@@ -131,6 +154,7 @@ export function VerdictCard({ recommendation, onAcknowledge }: VerdictCardProps)
           />
         </p>
       </div>
+      )}
 
       {/* Primary actions: Listen + OK (min 56px touch targets) */}
       <div className="grid grid-cols-2 gap-3 pt-1">

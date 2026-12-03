@@ -14,7 +14,7 @@ import { PlanStatusChip } from "@/components/PlanStatusChip";
 import { TurnCountdown } from "@/components/TurnCountdown";
 import { VerdictCard } from "@/components/VerdictCard";
 import { WeekStrip } from "@/components/WeekStrip";
-import { clearEverything, hoursUntilTurn } from "@/lib/farmProfile";
+import { clearEverything, hoursUntilTurn, to24h } from "@/lib/farmProfile";
 import { ty } from "@/lib/type";
 import { useFarmView } from "@/lib/useFarmView";
 
@@ -60,6 +60,7 @@ export default function TodayPage() {
         durationMin: farm.turn.durationMin,
         hoursUntilTurn: now ? hoursUntilTurn(farm.turn, now) : 0,
         dayLabel: `${o.days[farm.turn.day]} ${period(o.turn.periods[farm.turn.period])}`,
+        ampm: ampmOf(to24h(farm.turn)),
       }
     : liveTurn?.next_turn_at
       ? {
@@ -69,6 +70,7 @@ export default function TodayPage() {
             ? Math.max(0, Math.round((new Date(liveTurn.next_turn_at).getTime() - now.getTime()) / 3_600_000))
             : state.farmer.hoursUntilTurn,
           dayLabel: liveDayLabel(liveTurn.day, liveTurn.start_time, o, locale),
+          ampm: ampmOf(liveTurn.start_time),
         }
       : {
           turnTime: state.farmer.canalTurnTime,
@@ -84,21 +86,23 @@ export default function TodayPage() {
 
       <main className="flex flex-col gap-4">
         {isSample && (
-          <Link
-            href={`/onboarding${q}`}
-            className="rounded-[20px] bg-wheat/15 border border-wheat/50 p-3.5 flex items-center gap-3 active:scale-[0.99] transition-transform"
-          >
-            <span className="w-10 h-10 rounded-full bg-wheat text-white icon-well inline-flex items-center justify-center shrink-0">
-              <WheatIcon className="w-5 h-5" />
-            </span>
-            <span className="flex flex-col flex-1 min-w-0">
-              <span className={`font-bold text-ink ${ty(locale, "small")}`}>{t.today.sampleTitle}</span>
-              <span className={`text-ink-muted ${ty(locale, "micro")}`}>{t.today.sampleBody}</span>
-            </span>
-            <span className={`shrink-0 rounded-full bg-ink text-white px-3 py-1 font-bold ${ty(locale, "micro")}`}>
-              {o.banner.cta}
-            </span>
-          </Link>
+          <section className="rounded-[20px] bg-wheat/15 border border-wheat/50 p-3.5 flex flex-col gap-3">
+            <div className="flex items-start gap-3">
+              <span className="w-10 h-10 rounded-full bg-wheat text-white icon-well inline-flex items-center justify-center shrink-0">
+                <WheatIcon className="w-5 h-5" />
+              </span>
+              <span className="flex flex-col flex-1 min-w-0">
+                <span className={`font-bold text-ink ${ty(locale, "small")}`}>{t.today.sampleTitle}</span>
+                <span className={`text-ink-muted ${ty(locale, "caption")}`}>{t.today.sampleBody}</span>
+              </span>
+            </div>
+            <Link
+              href={`/onboarding${q}`}
+              className={`self-stretch min-h-11 rounded-[14px] bg-ink text-white font-bold inline-flex items-center justify-center px-4 active:scale-[0.98] transition-transform ${ty(locale, "small")}`}
+            >
+              {t.today.sampleCta}
+            </Link>
+          </section>
         )}
 
         <PlanStatusChip />
@@ -178,6 +182,11 @@ export default function TodayPage() {
       <BottomNav />
     </div>
   );
+}
+
+/** "02:30" -> "AM", "19:00" -> "PM". */
+function ampmOf(hhmm: string): "AM" | "PM" {
+  return Number(hhmm.split(":")[0]) < 12 ? "AM" : "PM";
 }
 
 /** "02:30" (24h) -> "2:30" (farmers say the hour, with night/morning/evening). */

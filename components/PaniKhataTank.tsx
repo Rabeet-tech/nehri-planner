@@ -7,6 +7,7 @@ import { ty } from "@/lib/type";
 import { CropIcon } from "./CropIcon";
 import { Bdi, Tpl, useI18n } from "./LanguageProvider";
 import { WaterTank } from "./WaterTank";
+import { daysText } from "@/lib/fieldTanks";
 
 interface PaniKhataTankProps {
   tank: CropTankData;
@@ -68,7 +69,7 @@ export function PaniKhataTank({ tank, href }: PaniKhataTankProps) {
 
       <div className="flex flex-col gap-0.5">
         <span className={`text-ink font-medium ${ty(locale, "caption")}`}>
-          <Tpl text={t.tanks.moistureDaysLine} values={{ n: tank.daysRemaining }} />
+          <Tpl text={t.tanks.moistureDaysLine} values={{ n: daysText(tank) }} />
         </span>
         <span className={`inline-flex items-center gap-1.5 text-alert font-bold ${ty(locale, "micro")}`}>
           <span className="w-3 border-t-2 border-dashed border-alert inline-block shrink-0" />

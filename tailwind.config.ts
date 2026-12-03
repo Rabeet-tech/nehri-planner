@@ -34,7 +34,7 @@ const config: Config = {
         "outline-variant": "#E2DAC8",
       },
       fontFamily: {
-        urdu: ["var(--font-urdu)", "serif"],
+        urdu: ["var(--font-urdu)", "var(--font-sans)", "serif"],
         sans: ["var(--font-sans)", "sans-serif"],
         num: ["var(--font-sans)", "sans-serif"],
       },

@@ -20,6 +20,7 @@ export interface BackendPlan {
   farm_id: string;
   verdict: "skip" | "water tonight" | "wait for canal turn" | string;
   reason: string;
+  reasons?: { ur: string; en: string };
   recommended_hours: number;
   messages: { ur: string; en: string };
   saving: {
@@ -155,16 +156,25 @@ function mapTrace(trace: BackendTraceEntry[]): AgentTraceStep[] {
   });
 }
 
+/** Keeps "ٹیوب ویل" and "4,500 روپے" on one line when Urdu text wraps. */
+export function tidyUrdu(text: string): string {
+  return text
+    .replace(/ٹیوب ویل/g, "ٹیوب\u00a0ویل")
+    .replace(/(\d) (?=[\u0600-\u06FF])/g, "$1\u00a0");
+}
+
 /** Backend plan -> the recommendation shape every screen already renders. */
 export function mapPlan(plan: BackendPlan): IrrigationRecommendation {
+  const why = plan.reasons?.ur?.trim() && plan.reasons?.en?.trim() ? plan.reasons : null;
   return {
     action: mapVerdict(plan.verdict),
     hours: plan.recommended_hours,
     saving: { pkr: plan.saving.pkr, litres: plan.saving.litres },
     reason: {
-      ur: afterFirstSentence(plan.messages.ur),
+      ur: tidyUrdu(afterFirstSentence(plan.messages.ur)),
       en: afterFirstSentence(plan.messages.en),
     },
+    why: why ? { ur: tidyUrdu(why.ur), en: why.en } : undefined,
     audioUrl: plan.audio_url,
     trace: mapTrace(plan.trace),
   };

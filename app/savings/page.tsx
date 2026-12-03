@@ -80,10 +80,15 @@ export default function SavingsPage() {
       icon: DropletIcon,
       label: t.savings.statWater,
       value: fillTpl(t.savings.bigLitresShort, {
-        n: locale === "ur" ? toLakh(totals.waterLitres) : toMillion(totals.waterLitres),
+        n:
+          locale === "ur"
+            ? toLakh(totals.waterLitres)
+            : totals.waterLitres >= 1_000_000
+              ? `${toMillion(totals.waterLitres)}M`
+              : fmt(totals.waterLitres),
       }),
     },
-    { icon: CheckIcon, label: t.savings.statFollowed, value: fillTpl(t.savings.timesValue, { n: followed.length }) },
+    { icon: CheckIcon, label: t.savings.statFollowed, value: fillTpl(followed.length === 1 ? t.savings.timeValue : t.savings.timesValue, { n: followed.length }) },
   ];
 
   const dateFmt = new Intl.DateTimeFormat(locale === "ur" ? "ur-PK-u-nu-latn" : "en-GB", {
@@ -138,6 +143,7 @@ export default function SavingsPage() {
           {farm
             ? fillTpl(t.savings.yourCrops, {
                 crops: farm.crops.map((c) => t.tanks.crops[c]).join(locale === "ur" ? "، " : ", "),
+                acres: farm.acres,
               })
             : t.savings.subtitle}
         </p>

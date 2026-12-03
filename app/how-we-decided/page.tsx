@@ -28,7 +28,8 @@ export default function HowWeDecidedPage() {
 
   const totalSeconds = (rec.trace.reduce((sum, s) => sum + (s.ms ?? 0), 0) / 1000).toFixed(1);
   const headline = t.verdict[rec.action].headline;
-  const why = rec.trace.map((s) => s.summary[locale]).join(" ");
+  // Spoken "why": the plain-language reason, never the agents' technical log lines.
+  const why = rec.why?.[locale] ?? rec.reason[locale];
 
   const sampleTrace = {
     verdict: SAHIWAL_DEMO_STATE.recommendation.action,
@@ -62,18 +63,24 @@ export default function HowWeDecidedPage() {
         <div className="flex flex-col min-w-0">
           <span className={`${theme.ink} opacity-80 ${ty(locale, "micro")}`}>{t.howWeDecided.finalVerdictLabel}</span>
           <span className={`font-bold text-ink ${ty(locale, "heading")}`}>{headline}</span>
-          <span className={`font-bold ${theme.text} ${ty(locale, "caption")}`}>
-            <Tpl
-              text={t.verdict.savingLine}
-              values={{ pkr: rec.saving.pkr.toLocaleString("en-US"), litres: rec.saving.litres }}
-            />
-          </span>
+          {rec.saving.pkr > 0 && (
+            <span className={`font-bold ${theme.text} ${ty(locale, "caption")}`}>
+              <Tpl
+                text={t.verdict.savingLine}
+                values={{ pkr: rec.saving.pkr.toLocaleString("en-US"), litres: rec.saving.litres }}
+              />
+            </span>
+          )}
         </div>
       </section>
 
       <div className="flex items-center justify-between gap-2 px-1">
         <p className={`text-ink-muted ${ty(locale, "caption")}`}>
-          <Tpl text={t.howWeDecided.metaLine} values={{ n: rec.trace.length, s: totalSeconds }} />
+          {Number(totalSeconds) > 0 ? (
+            <Tpl text={t.howWeDecided.metaLine} values={{ n: rec.trace.length, s: totalSeconds }} />
+          ) : (
+            <Tpl text={t.howWeDecided.metaAgents} values={{ n: rec.trace.length }} />
+          )}
         </p>
         <PlanStatusChip />
       </div>

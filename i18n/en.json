@@ -34,13 +34,13 @@
     "okConfirmed": "Confirmed",
     "overrideRun": "I'll still run it",
     "howDecidedLink": "How we decided",
-    "savingLine": "Saves Rs {pkr} · {litres} L diesel",
+    "savingLine": "Saves Rs {pkr} · {litres} L diesel",
     "noUrduVoice": "No Urdu voice on this device"
   },
   "turn": {
     "nextTurnLabel": "Next canal turn",
     "dayName": "Tue night,",
-    "timeLine": "{time} AM",
+    "timeLine": "{time} {ampm}",
     "countdownLine": "in {d}d {h}h",
     "durationLine": "{min}-min turn",
     "canalBadge": "Canal water"
@@ -58,6 +58,16 @@
       "fri": "Fri",
       "sat": "Sat",
       "sun": "Sun"
+    },
+    "daysFull": {
+      "today": "Today",
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
     }
   },
   "tanks": {
@@ -77,7 +87,7 @@
       "cotton": "Growing stage"
     },
     "moistureDaysLine": "Water for {n} days",
-    "acresStageLine": "{n} acres",
+    "acresStageLine": "{n} acres",
     "stressLine": "Stress line {pct}",
     "fillLabel": "{pct} moisture",
     "growth": {
@@ -86,7 +96,7 @@
       "full": "Full growth"
     },
     "estimate": "Estimate",
-    "acresApprox": "about {n} acres"
+    "acresApprox": "about {n} acres"
   },
   "trace": {
     "stepPrefix": "Step",
@@ -106,7 +116,7 @@
     "openAlert": "Tonight's alert",
     "close": "Close",
     "contextLine": "{h} hours before your canal turn",
-    "subline": "Rain is expected Thursday. You'll save Rs {pkr}.",
+    "subline": "Rain is expected Thursday. You'll save Rs {pkr}.",
     "voiceNoteLabel": "Voice note",
     "tapToListen": "Tap to listen",
     "holdToReply": "Hold the mic and reply by voice",
@@ -116,25 +126,27 @@
     "simulatedReply": "Okay, I won't run it tonight",
     "unclear": "Sorry, I didn't catch that. Tap a button below.",
     "confirmedTitle": "Done. The tubewell stays off tonight",
-    "confirmedBody": "Rs {pkr} and {litres} L of diesel added to your savings.",
+    "confirmedBody": "Rs {pkr} and {litres} L of diesel added to your savings.",
     "overrideTitle": "Okay, it's your call",
     "overrideBody": "We've noted it. Your next advice will take this into account.",
     "undo": "Change my answer",
     "backToToday": "Go to Today",
-    "seeSavings": "See your savings"
+    "seeSavings": "See your savings",
+    "contextDays": "Canal turn in {d}d {h}h"
   },
   "howWeDecided": {
     "title": "How we decided",
-    "subtitle": "Three agents worked out your field's numbers together.",
+    "subtitle": "Each agent checked one part of your farm. Then they agreed on one decision.",
     "finalVerdictLabel": "Final verdict",
     "metaLine": "{n} agents · {s} s",
     "rawTraceTitle": "Raw agent trace",
     "rawTraceHint": "For judges and agronomists — each agent's actual output",
-    "listenSummary": "Listen to why"
+    "listenSummary": "Listen to why",
+    "metaAgents": "{n} agents"
   },
   "field": {
     "titleLine": "{crop} water tank",
-    "metaLine": "{n} acres · {stage}",
+    "metaLine": "{n} acres · {stage}",
     "enoughFor": "Enough soil moisture for {n} days",
     "balanceTitle": "This week's balance",
     "canal": "Canal turn",
@@ -150,7 +162,7 @@
       "cotton": "Cotton has enough water for now. Wait for your next canal turn."
     },
     "tankLabel": "Water in the soil",
-    "adviceOk": "{crop} has enough soil moisture for now. No tubewell needed; wait for your next canal turn.",
+    "adviceOk": "{crop} has enough soil moisture for now. No tubewell needed. Wait for your next canal turn.",
     "adviceLow": "{crop} is close to its stress line. Give this field the canal water first on your next turn.",
     "estimateNote": "This is an estimate from the weather and your crop, not a soil sensor."
   },
@@ -163,21 +175,21 @@
       "electric": "Grid",
       "solar": "Solar"
     },
-    "rupees": "Rs {pkr}",
-    "heroDiesel": "{n} L of diesel saved",
-    "heroElectric": "{n} units of electricity saved",
+    "rupees": "Rs {pkr}",
+    "heroDiesel": "{n} L of diesel saved",
+    "heroElectric": "{n} units of electricity saved",
     "heroSolar": "of groundwater saved",
-    "bigLitres": "{n} million L",
+    "bigLitres": "{n} million L",
     "solarNote": "Solar power is almost free, so the real saving is groundwater.",
     "statHours": "Tubewell hours avoided",
     "statWater": "Water saved",
     "statFollowed": "Advice followed",
-    "hoursValue": "{n} hrs",
+    "hoursValue": "{n} hrs",
     "timesValue": "{n} times",
     "historyTitle": "Recent decisions",
     "historyFollowed": "Skipped the tubewell",
     "historyOverridden": "Ran the tubewell",
-    "historySaved": "+Rs {pkr}",
+    "historySaved": "+Rs {pkr}",
     "todayBadge": "Just now",
     "share": "Share on WhatsApp",
     "preparing": "Making your card…",
@@ -189,10 +201,11 @@
     "download": "Save image",
     "sendWhatsApp": "Open WhatsApp",
     "close": "Close",
-    "bigLitresShort": "{n}M litres",
+    "bigLitresShort": "{n} L",
     "emptyTitle": "No savings recorded yet",
     "emptyBody": "Tap «OK» on a night alert. Every time you skip the tubewell, the saving adds up here.",
-    "yourCrops": "This season · {crops}"
+    "yourCrops": "{crops} · {acres} acres",
+    "timeValue": "{n} time"
   },
   "voice": {
     "title": "Ask by voice",
@@ -214,17 +227,27 @@
       "actionAlert": "Action & Alert agent"
     },
     "answers": {
-      "confirmSkip": "Done. The tubewell stays off tonight. Rs {pkr} saved and added to your ledger.",
+      "confirmSkip": "Done. The tubewell stays off tonight. Rs {pkr} saved and added to your ledger.",
       "override": "Okay, your call. If you run it, keep it under {hours} hours.",
-      "soilDry": "Thanks, that helps. We've lowered the sugarcane field's moisture estimate. Give sugarcane an extra half hour on Tuesday's turn.",
+      "soilDry": "Thanks, that helps. We've lowered the moisture estimate for your {crop} field. Give {crop} an extra half hour on {day}'s turn.",
       "nextTurn": "Your next canal turn is {day} at {time}, for {min} minutes.",
-      "rain": "{mm} mm of rain is expected on Thursday. That's why you don't need the tubewell tonight.",
-      "savings": "You've saved Rs {pkr} so far this season.",
-      "unknown": "Sorry, I didn't understand. Try tapping one of the examples below."
+      "rain": "{mm} mm of rain is expected {when}.",
+      "savings": "You've saved Rs {pkr} so far this season.",
+      "unknown": "Sorry, I didn't understand. Try tapping one of the examples below.",
+      "rainSkip": "That's why you don't need the tubewell tonight.",
+      "noRain": "No real rain is expected in the next 7 days."
     },
-    "changeChip": "{v} min · sugarcane",
+    "changeChip": "{v} min · {crop}",
     "ledgerChip": "{pkr} saved",
-    "clear": "New question"
+    "clear": "New question",
+    "cropObl": {
+      "wheat": "wheat",
+      "rice": "rice",
+      "sugarcane": "sugarcane",
+      "cotton": "cotton"
+    },
+    "today": "today",
+    "onDay": "on {day}"
   },
   "onboarding": {
     "stepLine": "Step {n} of {total}",
@@ -298,8 +321,8 @@
         "morning": "Morning",
         "evening": "Evening"
       },
-      "summary": "{day} {period}, {time} · {min} min",
-      "durationValue": "{n} min",
+      "summary": "{day} {period}, {time} · {min} min",
+      "durationValue": "{n} min",
       "manual": "Choose it myself"
     },
     "days": {
@@ -341,12 +364,12 @@
     },
     "done": {
       "title": "Your farm is ready!",
-      "body": "You'll get advice 12 hours before every canal turn.",
+      "body": "You'll get advice 12 hours before every canal turn.",
       "goToday": "See today's decision"
     },
     "banner": {
       "title": "Add your farm",
-      "body": "2 minutes, mostly by voice — you're seeing a sample now",
+      "body": "2 minutes, mostly by voice — you're seeing a sample now",
       "cta": "Start"
     },
     "need": {
@@ -371,11 +394,11 @@
     "appName": "Nehri Planner",
     "title": "Welcome",
     "body": "We'll tell you how much water your crop needs. Save water, save money.",
-    "point1": "A voice message 12 hours before every canal turn",
+    "point1": "A voice message 12 hours before every canal turn",
     "point2": "When to skip the tubewell, so you save diesel and money",
-    "point3": "Just speak; no typing needed",
+    "point3": "Just speak. No typing needed.",
     "start": "Add my farm",
-    "startNote": "Takes 2 minutes",
+    "startNote": "Takes 2 minutes",
     "demo": "See a sample farm first"
   },
   "today": {
@@ -388,6 +411,7 @@
     "editFarm": "Change my farm details",
     "startOver": "Start over",
     "weatherLive": "Real weather · Open-Meteo",
-    "weatherSample": "Sample weather"
+    "weatherSample": "Sample weather",
+    "sampleCta": "Add my farm"
   }
 }

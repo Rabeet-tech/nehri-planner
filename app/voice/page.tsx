@@ -19,8 +19,9 @@ import {
   subscribeLedger,
 } from "@/lib/ledger";
 import { PUMP, totalsForHours } from "@/lib/pump";
+import { to24h } from "@/lib/farmProfile";
 import { ty } from "@/lib/type";
-import { useFarm } from "@/lib/useFarm";
+import { useFarmView } from "@/lib/useFarmView";
 
 interface Turn {
   id: number;
@@ -41,7 +42,20 @@ export default function VoicePage() {
   const { locale, t } = useI18n();
   const sample = SAHIWAL_DEMO_STATE;
   const rec = usePlan().recommendation;
-  const farm = useFarm();
+  const { farm, turnDay, forecast, tanks } = useFarmView();
+  // Answers talk about THIS farm: its thirstiest crop, its turn day, its weather.
+  const thirstiest = useMemo(
+    () => [...tanks].sort((a, b) => a.moisturePercent - b.moisturePercent)[0]?.id ?? "wheat",
+    [tanks],
+  );
+  const turnDayName = locale === "en" ? t.weather.daysFull[turnDay] : t.onboarding.days[turnDay];
+  const wettest = useMemo(
+    () => forecast.days.reduce<(typeof forecast.days)[number] | null>(
+      (best, d) => ((d.rainMm ?? 0) > (best?.rainMm ?? 0) ? d : best),
+      null,
+    ),
+    [forecast],
+  );
   const [turns, setTurns] = useState<Turn[]>([]);
   const nextId = useRef(1);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -67,32 +81,39 @@ export default function VoicePage() {
         case "override":
           return fillTpl(a.override, { hours: PUMP.typicalRunHours });
         case "soilDry":
-          return a.soilDry;
+          return fillTpl(a.soilDry, { crop: t.voice.cropObl[thirstiest], day: turnDayName });
         case "nextTurn":
           return farm
             ? fillTpl(a.nextTurn, {
-                day: `${t.onboarding.days[farm.turn.day]} ${
+                day: `${locale === "en" ? t.weather.daysFull[farm.turn.day] : t.onboarding.days[farm.turn.day]} ${
                   locale === "en"
                     ? t.onboarding.turn.periods[farm.turn.period].toLowerCase()
                     : t.onboarding.turn.periods[farm.turn.period]
                 }`,
-                time: `${farm.turn.hour}:${String(farm.turn.minute).padStart(2, "0")}`,
+                time: `${farm.turn.hour}:${String(farm.turn.minute).padStart(2, "0")}${
+                  locale === "en" ? (Number(to24h(farm.turn).slice(0, 2)) < 12 ? " AM" : " PM") : ""
+                }`,
                 min: farm.turn.durationMin,
               })
             : fillTpl(a.nextTurn, {
-                day: locale === "en" ? "Tue night" : "منگل رات",
-                time: sample.farmer.canalTurnTime,
+                day: locale === "en" ? "Tuesday night" : "منگل رات",
+                time: `${sample.farmer.canalTurnTime}${locale === "en" ? " AM" : ""}`,
                 min: sample.farmer.canalTurnDurationMin,
               });
-        case "rain":
-          return fillTpl(a.rain, { mm: 18 });
+        case "rain": {
+          if (!wettest || (wettest.rainMm ?? 0) < 2) return a.noRain;
+          const when =
+            wettest.key === "today" ? t.voice.today : fillTpl(t.voice.onDay, { day: t.weather.daysFull[wettest.key] });
+          const line = fillTpl(a.rain, { mm: Math.round(wettest.rainMm ?? 0), when });
+          return rec.action === "skip" ? `${line} ${a.rainSkip}` : line;
+        }
         case "savings":
           return fillTpl(a.savings, { pkr: fmt(seasonPkr) });
         default:
           return a.unknown;
       }
     },
-    [farm, locale, t.onboarding, sample.farmer.canalTurnDurationMin, sample.farmer.canalTurnTime, rec.saving.pkr, seasonPkr, t.voice.answers],
+    [farm, locale, t, sample.farmer.canalTurnDurationMin, sample.farmer.canalTurnTime, rec.saving.pkr, rec.action, seasonPkr, thirstiest, turnDayName, wettest],
   );
 
   const handle = useCallback(
@@ -155,7 +176,7 @@ export default function VoicePage() {
                         values={{ pkr: locale === "ur" ? `+${fmt(rec.saving.pkr)}` : `+Rs ${fmt(rec.saving.pkr)}` }}
                       />
                     ) : (
-                      <Tpl text={t.voice.changeChip} values={{ v: "+30" }} />
+                      <Tpl text={t.voice.changeChip} values={{ v: "+30", crop: t.tanks.crops[thirstiest] }} plainKeys={["crop"]} />
                     )}
                   </span>
                 )}
@@ -192,7 +213,7 @@ export default function VoicePage() {
               onClick={() => handle(ex)}
               className={`min-h-11 rounded-full tactile-keycap text-ink px-3.5 cursor-pointer active:scale-95 transition-transform ${ty(locale, "caption")}`}
             >
-              «{ex}»
+              {locale === "en" ? `“${ex}”` : `«${ex}»`}
             </button>
           ))}
         </div>

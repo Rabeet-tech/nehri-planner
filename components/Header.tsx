@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BellIcon } from "./Icons";
 import { LangSwitch } from "./LangSwitch";
 import { useFarm } from "@/lib/useFarm";
+import { localizeDistrict } from "@/i18n";
 import { Bdi, useI18n } from "./LanguageProvider";
 
 interface HeaderProps {
@@ -15,7 +16,14 @@ interface HeaderProps {
 export function Header({ title, acres = 12 }: HeaderProps) {
   const { locale, t } = useI18n();
   const farm = useFarm();
-  const context = farm ? `${farm.name} · ${farm.district}` : t.header.farmerContext;
+  // The name is bidi-isolated: an Urdu name inside English text must not swap places with the district.
+  const context = farm ? (
+    <>
+      <bdi>{farm.name}</bdi> · {localizeDistrict(farm.district, locale)}
+    </>
+  ) : (
+    t.header.farmerContext
+  );
   const shownAcres = farm ? farm.acres : acres;
 
   return (

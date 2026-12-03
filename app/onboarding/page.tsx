@@ -24,6 +24,7 @@ import {
   DAYS,
   saveFarmProfile,
   setDemoMode,
+  to24h,
   type CanalTurn,
   type CropKey,
   type FarmProfile,
@@ -203,8 +204,11 @@ export default function OnboardingPage() {
   const turnSummary = (tn: CanalTurn) =>
     fillTpl(o.turn.summary, {
       day: o.days[tn.day],
-      period: o.turn.periods[tn.period],
-      time: `${tn.hour}:${String(tn.minute).padStart(2, "0")}`,
+      period: locale === "en" ? o.turn.periods[tn.period].toLowerCase() : o.turn.periods[tn.period],
+      // English says AM/PM; Urdu says رات / صبح / شام and "بجے".
+      time: `${tn.hour}:${String(tn.minute).padStart(2, "0")}${
+        locale === "en" ? (Number(to24h(tn).slice(0, 2)) < 12 ? " AM" : " PM") : ""
+      }`,
       min: tn.durationMin,
     });
 
@@ -255,7 +259,7 @@ export default function OnboardingPage() {
           <span className={`font-bold text-ink ${ty(locale, "heading")}`}>{name}</span>
           <span className={`text-ink-muted ${ty(locale, "caption")}`}>
             {o.districts[district ?? 0]} · <Bdi>{acres}</Bdi> {o.land.acresUnit} ·{" "}
-            {crops.map((c) => o.crops[c]).join("، ")}
+            {crops.map((c) => o.crops[c]).join(locale === "ur" ? "، " : ", ")}
           </span>
           {turn && <span className={`text-turn font-bold ${ty(locale, "caption")}`}>{turnSummary(turn)}</span>}
         </div>
@@ -311,7 +315,7 @@ export default function OnboardingPage() {
           <span className={`text-ink-muted ${ty(locale, "micro")}`}>
             <Tpl text={o.stepLine} values={{ n: step, total: SHOWN_TOTAL }} />
           </span>
-          <h1 className={`font-bold text-ink ${ty(locale, "title")}`}>{titles[step]}</h1>
+          <h1 className={`font-bold text-ink text-balance ${ty(locale, "title")}`}>{titles[step]}</h1>
         </div>
         <SpeakButton
           key={`${step}-${locale}`}

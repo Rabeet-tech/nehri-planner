@@ -25,7 +25,8 @@
   --color-outline: #8C8577;
   --color-outline-variant: #E2DAC8;
 
-  --font-urdu: var(--font-urdu);
+  /* Digits and punctuation inside Urdu text use Noto Sans, like the isolated numbers do. */
+  --font-urdu: var(--font-urdu), var(--font-sans), serif;
   --font-sans: var(--font-sans);
   --font-num: var(--font-sans);
 }
@@ -43,7 +44,7 @@ body {
 
 /* Generous line-height for Noto Nastaliq Urdu; never clip or ellipsis Urdu */
 [lang="ur"] .urdu-copy {
-  font-family: var(--font-urdu), serif;
+  font-family: var(--font-urdu), var(--font-sans), serif;
   line-height: 2.1;
 }
 

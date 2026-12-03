@@ -9,6 +9,15 @@ export const dictionaries: Record<Locale, Dictionary> = {
   en,
 };
 
+/** A district saved in one language, shown in the current one ("اوکاڑہ" -> "Okara"). */
+export function localizeDistrict(name: string, locale: Locale): string {
+  for (const d of Object.values(dictionaries)) {
+    const i = d.onboarding.districts.indexOf(name);
+    if (i >= 0) return dictionaries[locale].onboarding.districts[i] ?? name;
+  }
+  return name;
+}
+
 export type VerdictAction = "skip" | "run" | "turn" | "alert";
 
 export interface AgentTraceStep {
@@ -44,6 +53,11 @@ export interface IrrigationRecommendation {
     litres: number;
   };
   reason: {
+    ur: string;
+    en: string;
+  };
+  /** The agents' "why" (e.g. "About 17.6 mm of rain is expected…"); shown under the headline. */
+  why?: {
     ur: string;
     en: string;
   };

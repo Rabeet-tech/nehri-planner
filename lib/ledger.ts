@@ -35,13 +35,23 @@ function write(entries: LedgerEntry[]) {
   window.dispatchEvent(new Event(EVENT));
 }
 
+/** Decisions are per night; a "night" runs noon to noon, so 11 pm and 1 am are the same night. */
+function nightKey(iso: string): string {
+  return new Date(new Date(iso).getTime() - 12 * 3_600_000).toDateString();
+}
+
+/**
+ * Records tonight's decision. One decision per night: tapping OK on Today, then
+ * again on the alert (or saying "okay, skip it") replaces it instead of counting twice.
+ */
 export function addLedgerEntry(entry: Omit<LedgerEntry, "id" | "date">): LedgerEntry {
   const full: LedgerEntry = {
     ...entry,
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     date: new Date().toISOString(),
   };
-  write([full, ...readLedger()]);
+  const tonight = nightKey(full.date);
+  write([full, ...readLedger().filter((e) => nightKey(e.date) !== tonight)]);
   return full;
 }
 

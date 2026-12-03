@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { HoldToTalk } from "@/components/HoldToTalk";
 import { CheckIcon, TubewellOnIcon } from "@/components/Icons";
@@ -11,6 +11,7 @@ import { VoiceNotePlayer } from "@/components/VoiceNotePlayer";
 import { addLedgerEntry, removeLedgerEntry } from "@/lib/ledger";
 import { classifyReply } from "@/lib/replyIntent";
 import { ty } from "@/lib/type";
+import { hoursUntilTurn } from "@/lib/farmProfile";
 import { useFarm } from "@/lib/useFarm";
 import { VERDICT_THEME } from "@/lib/verdictTheme";
 
@@ -36,6 +37,15 @@ export default function NightAlertPage() {
   const [phase, setPhase] = useState<Phase>("pending");
   const [entryId, setEntryId] = useState<string | null>(null);
   const [heard, setHeard] = useState<{ text: string; unclear: boolean } | null>(null);
+
+  // The pill tells the truth about when the turn is: the sample story says
+  // "12 hours before"; a farmer sees their own countdown.
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setNow(new Date()));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+  const hoursLeft = farm ? (now ? hoursUntilTurn(farm.turn, now) : null) : HOURS_BEFORE_TURN;
 
   const headline = t.verdict[rec.action].headline;
   const speechText = `${headline}. ${rec.reason[locale]}`;
@@ -101,14 +111,20 @@ export default function NightAlertPage() {
       <>
 
       {/* Notification context */}
-      <p
-        className={`self-center inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-bold ${theme.fill} ${theme.ink} ${ty(locale, "caption")}`}
-      >
-        <span className={`w-2 h-2 rounded-full shrink-0 ${theme.dot}`} aria-hidden="true" />
-        <span>
-          <Tpl text={t.alert.contextLine} values={{ h: HOURS_BEFORE_TURN }} />
-        </span>
-      </p>
+      {hoursLeft !== null && (
+        <p
+          className={`self-center inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-bold ${theme.fill} ${theme.ink} ${ty(locale, "caption")}`}
+        >
+          <span className={`w-2 h-2 rounded-full shrink-0 ${theme.dot}`} aria-hidden="true" />
+          <span>
+            {hoursLeft >= 24 ? (
+              <Tpl text={t.alert.contextDays} values={{ d: Math.floor(hoursLeft / 24), h: hoursLeft % 24 }} />
+            ) : (
+              <Tpl text={t.alert.contextLine} values={{ h: hoursLeft }} />
+            )}
+          </span>
+        </p>
+      )}
 
       {/* The verdict */}
       <main

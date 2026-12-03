@@ -12,6 +12,7 @@ import { TopBar } from "@/components/TopBar";
 import { WaterTank } from "@/components/WaterTank";
 import { ty } from "@/lib/type";
 import { useFarmView } from "@/lib/useFarmView";
+import { daysText } from "@/lib/fieldTanks";
 
 type CropId = CropTankData["id"];
 
@@ -143,7 +144,7 @@ export default function FieldPage() {
           <p className={`font-bold text-ink ${ty(locale, "heading")}`}>
             <Tpl
               text={t.field.enoughFor}
-              values={{ n: tank.daysRemaining }}
+              values={{ n: daysText(tank) }}
               valueClassName={isWater ? "text-water" : "text-run"}
             />
           </p>
