@@ -20,6 +20,7 @@ import {
 } from "@/lib/ledger";
 import { PUMP, totalsForHours } from "@/lib/pump";
 import { ty } from "@/lib/type";
+import { useFarm } from "@/lib/useFarm";
 
 interface Turn {
   id: number;
@@ -38,19 +39,20 @@ const fmt = (n: number) => n.toLocaleString("en-US");
  */
 export default function VoicePage() {
   const { locale, t } = useI18n();
-  const farm = SAHIWAL_DEMO_STATE;
+  const sample = SAHIWAL_DEMO_STATE;
   const rec = usePlan().recommendation;
+  const farm = useFarm();
   const [turns, setTurns] = useState<Turn[]>([]);
   const nextId = useRef(1);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const raw = useSyncExternalStore(subscribeLedger, getLedgerSnapshot, getLedgerServerSnapshot);
   const seasonPkr = useMemo(() => {
-    const hours = [...parseLedger(raw), ...SEASON_SEED]
+    const hours = (farm ? parseLedger(raw) : [...parseLedger(raw), ...SEASON_SEED])
       .filter((e) => e.decision === "followed")
       .reduce((sum, e) => sum + e.hours, 0);
     return totalsForHours(hours, "diesel").pkr;
-  }, [raw]);
+  }, [raw, farm]);
 
   const examples = t.voice.examples;
   // When the browser can't transcribe, walk through the demo script in order.
@@ -67,7 +69,21 @@ export default function VoicePage() {
         case "soilDry":
           return a.soilDry;
         case "nextTurn":
-          return fillTpl(a.nextTurn, { time: farm.farmer.canalTurnTime, min: farm.farmer.canalTurnDurationMin });
+          return farm
+            ? fillTpl(a.nextTurn, {
+                day: `${t.onboarding.days[farm.turn.day]} ${
+                  locale === "en"
+                    ? t.onboarding.turn.periods[farm.turn.period].toLowerCase()
+                    : t.onboarding.turn.periods[farm.turn.period]
+                }`,
+                time: `${farm.turn.hour}:${String(farm.turn.minute).padStart(2, "0")}`,
+                min: farm.turn.durationMin,
+              })
+            : fillTpl(a.nextTurn, {
+                day: locale === "en" ? "Tue night" : "منگل رات",
+                time: sample.farmer.canalTurnTime,
+                min: sample.farmer.canalTurnDurationMin,
+              });
         case "rain":
           return fillTpl(a.rain, { mm: 18 });
         case "savings":
@@ -76,7 +92,7 @@ export default function VoicePage() {
           return a.unknown;
       }
     },
-    [farm.farmer.canalTurnDurationMin, farm.farmer.canalTurnTime, rec.saving.pkr, seasonPkr, t.voice.answers],
+    [farm, locale, t.onboarding, sample.farmer.canalTurnDurationMin, sample.farmer.canalTurnTime, rec.saving.pkr, seasonPkr, t.voice.answers],
   );
 
   const handle = useCallback(

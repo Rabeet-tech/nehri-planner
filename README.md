@@ -24,7 +24,7 @@ Noto Nastaliq Urdu + Noto Sans · installable PWA.
 
 ```bash
 npm install
-cp .env.example .env.local      # optional: point at the agents backend
+cp .env.example .env.local      # then set NEXT_PUBLIC_API_URL (live backend URL)
 npm run dev                     # http://localhost:3000   (English: ?lang=en)
 ```
 
@@ -40,6 +40,7 @@ Before pushing: `npm run lint && npm run build`.
 
 | Route | Screen | What it shows |
 |---|---|---|
+| `/welcome` | خوش آمدید · Welcome | First screen for a new visitor: add my farm, or see the sample farm |
 | `/` | آج · Today | Verdict card (listen / OK), next canal turn countdown, 7-day weather, Pani Khata tanks per field |
 | `/alert` | رات کی اطلاع · Night alert | What opens from the notification 12 h before the turn: voice note, OK / I'll still run it, hold-to-reply |
 | `/how-we-decided` | فیصلہ کیسے ہوا | The agent chain with real findings and timings, plus the raw `/plan` JSON |
@@ -70,8 +71,16 @@ Before pushing: `npm run lint && npm run build`.
   "منگل کی رات ڈھائی بجے، ڈیڑھ گھنٹہ" / "mangal ki raat dhai bajay" /
   "Tuesday night 2:30, 90 minutes" (Urdu fractions ڈھائی، ڈیڑھ، ساڑھے، سوا،
   پونے). `lib/askIntent.ts` routes voice questions to the owning agent.
+- **Your farm, not a sample**: once a farmer sets up, Today shows only their
+  crops, real 7-day weather for their district (Open-Meteo, straight from the
+  browser), and advice only when the agents answered. The sample Sahiwal farm
+  appears only when someone picks "see a sample farm" on the welcome screen.
+- **Voice never fakes Urdu**: the backend's MP3 plays when there is one;
+  otherwise the phone's own Urdu voice; if the device has none, the button
+  says so instead of reading Urdu with an English voice.
 - **Saved on the phone**: farm profile, savings ledger and last plan in
   `localStorage` (every access wrapped; private mode just shows the sample).
+  "Start over" on Today clears it.
 
 ### Demo path (≈ 2 minutes)
 

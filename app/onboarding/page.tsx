@@ -23,6 +23,7 @@ import { SpeakButton } from "@/components/SpeakButton";
 import {
   DAYS,
   saveFarmProfile,
+  setDemoMode,
   type CanalTurn,
   type CropKey,
   type FarmProfile,
@@ -31,6 +32,7 @@ import {
   type SoilKey,
 } from "@/lib/farmProfile";
 import { parseTurn } from "@/lib/parseTurn";
+import { pickVoice } from "@/lib/useVoicePlayback";
 import { ty } from "@/lib/type";
 
 const TOTAL = 7;
@@ -201,6 +203,7 @@ export default function OnboardingPage() {
       phone: `+92${phoneDigits}`,
       createdAt: new Date().toISOString(),
     });
+    setDemoMode(false);
     setStep(TOTAL);
   };
 
@@ -249,7 +252,7 @@ export default function OnboardingPage() {
           </button>
         ) : (
           <Link
-            href={`/${langQuery}`}
+            href={`/welcome${langQuery}`}
             className={`min-h-11 px-3 rounded-full text-ink-muted inline-flex items-center shrink-0 ${ty(locale, "caption")}`}
           >
             {o.skipForNow}
@@ -302,15 +305,20 @@ export default function OnboardingPage() {
                   lang={lang}
                   onClick={() => {
                     setLocale(lang);
-                    const u = new SpeechSynthesisUtterance(
-                      lang === "ur" ? "السلام علیکم! نہری پلانر میں خوش آمدید۔" : "Welcome to Nehri Planner!",
-                    );
-                    u.lang = lang === "ur" ? "ur-PK" : "en-US";
-                    try {
-                      window.speechSynthesis.cancel();
-                      window.speechSynthesis.speak(u);
-                    } catch {
-                      /* no speech engine */
+                    // Greet only in a real voice for that language (never Urdu in an English voice).
+                    const voice = pickVoice(lang);
+                    if (voice) {
+                      const u = new SpeechSynthesisUtterance(
+                        lang === "ur" ? "السلام علیکم! نہری پلانر میں خوش آمدید۔" : "Welcome to Nehri Planner!",
+                      );
+                      u.voice = voice;
+                      u.lang = voice.lang;
+                      try {
+                        window.speechSynthesis.cancel();
+                        window.speechSynthesis.speak(u);
+                      } catch {
+                        /* no speech engine */
+                      }
                     }
                   }}
                   className={`min-h-24 rounded-[22px] px-5 flex items-center justify-between gap-3 transition-all cursor-pointer ${

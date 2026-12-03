@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import type { CropTankData } from "@/i18n";
 import { ty } from "@/lib/type";
-import { SugarcaneIcon, WheatIcon } from "./Icons";
+import { CropIcon } from "./CropIcon";
 import { Bdi, Tpl, useI18n } from "./LanguageProvider";
 import { WaterTank } from "./WaterTank";
 
@@ -18,7 +18,6 @@ interface PaniKhataTankProps {
 export function PaniKhataTank({ tank, href }: PaniKhataTankProps) {
   const { locale, t } = useI18n();
   const isWater = tank.variant === "water";
-  const CropIcon = tank.id === "wheat" ? WheatIcon : SugarcaneIcon;
 
   const body = (
     <>
@@ -28,14 +27,17 @@ export function PaniKhataTank({ tank, href }: PaniKhataTankProps) {
             isWater ? "bg-water-fill text-water" : "bg-run-fill text-run"
           }`}
         >
-          <CropIcon className="w-[18px] h-[18px]" />
+          <CropIcon crop={tank.id} className="w-[18px] h-[18px]" />
         </span>
         <div className="flex flex-col min-w-0">
           <h3 className={`font-bold text-ink ${ty(locale, "heading")}`}>
             {t.tanks.crops[tank.id]}
           </h3>
           <span className={`text-ink-muted ${ty(locale, "micro")}`}>
-            <Tpl text={t.tanks.acresStageLine} values={{ n: tank.acres }} />
+            <Tpl
+              text={tank.estimate ? t.tanks.acresApprox : t.tanks.acresStageLine}
+              values={{ n: tank.acres }}
+            />
           </span>
         </div>
       </div>
@@ -48,7 +50,12 @@ export function PaniKhataTank({ tank, href }: PaniKhataTankProps) {
           sizeClass="w-14 h-24"
           stressLabel={t.tanks.stressLabel}
         />
-        <div className="flex flex-col items-end gap-0.5 text-end min-w-0">
+        <div className="flex flex-col items-end gap-1 text-end min-w-0">
+          {tank.estimate && (
+            <span className={`rounded-full apple-soft px-2 text-ink-muted ${ty(locale, "micro")}`}>
+              {t.tanks.estimate}
+            </span>
+          )}
           <span
             className={`font-sans text-[26px] font-bold tabular-nums leading-none ${
               isWater ? "text-water" : "text-run"

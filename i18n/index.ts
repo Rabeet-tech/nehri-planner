@@ -60,7 +60,11 @@ export interface WeatherDay {
 }
 
 export interface CropTankData {
-  id: "wheat" | "sugarcane";
+  id: "wheat" | "rice" | "sugarcane" | "cotton";
+  /** Growth stage words key (from the farmer's sowing date); sample farm uses its own. */
+  growth?: "early" | "growing" | "full";
+  /** True when the moisture is an estimate (shown with an "estimate" label). */
+  estimate?: boolean;
   acres: number;
   moisturePercent: number;
   stressThresholdPercent: number;

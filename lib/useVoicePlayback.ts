@@ -18,6 +18,17 @@ interface Options {
  *   on phones with no Urdu voice installed.
  * Exposes `progress` (0..1) so waveforms can follow along.
  */
+/**
+ * A device voice that really speaks this language, or null.
+ * Windows laptops usually have no Urdu voice; reading Urdu text with an
+ * English voice sounds like nonsense, so callers must not fall back to one.
+ */
+export function pickVoice(locale: Locale): SpeechSynthesisVoice | null {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  const want = locale === "ur" ? "ur" : "en";
+  return window.speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith(want)) ?? null;
+}
+
 /** Only one voice plays at a time across the whole app. */
 const PLAY_EVENT = "nehri-voice-play";
 let nextPlayerId = 1;
@@ -27,6 +38,8 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
   const [playing, setPlayingState] = useState(false);
   const [progress, setProgress] = useState(0);
   const [durationSec, setDurationSec] = useState(() => estimateSeconds(speechText));
+  /** True for a few seconds after "play" when no Urdu voice exists and no MP3 was sent. */
+  const [unavailable, setUnavailable] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -104,6 +117,14 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
       return;
     }
 
+    // No backend MP3: only speak if the device has a voice in this language.
+    const deviceVoice = pickVoice(locale);
+    if (!deviceVoice && locale === "ur") {
+      setUnavailable(true);
+      timerRef.current = window.setTimeout(() => setUnavailable(false), 3500);
+      return;
+    }
+
     const seconds = estimateSeconds(speechText);
     setDurationSec(seconds);
     setPlaying(true);
@@ -112,7 +133,8 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       const synth = window.speechSynthesis;
       const utterance = new SpeechSynthesisUtterance(speechText);
-      utterance.lang = locale === "ur" ? "ur-PK" : "en-US";
+      if (deviceVoice) utterance.voice = deviceVoice;
+      utterance.lang = deviceVoice?.lang ?? (locale === "ur" ? "ur-PK" : "en-US");
       utterance.rate = 0.92;
       // A phone without an Urdu voice "ends" instantly. If that happens,
       // keep the visual playback running for the estimated length.
@@ -158,7 +180,7 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
     }
   }, [play, playing, setPlaying, stop]);
 
-  return { playing, progress, durationSec, play, stop, toggle };
+  return { playing, progress, durationSec, unavailable, play, stop, toggle };
 }
 
 function estimateSeconds(text: string): number {

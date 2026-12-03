@@ -106,3 +106,39 @@ export function hoursUntilTurn(turn: CanalTurn, now = new Date()): number {
   if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 7);
   return Math.round((target.getTime() - now.getTime()) / 3_600_000);
 }
+
+/* ---------- First-run: farm, or an explicit choice to look at the sample ---------- */
+
+const DEMO_KEY = "nehri.demo.v1";
+
+/** The visitor chose "see a sample farm" on the welcome screen. */
+export function setDemoMode(on: boolean) {
+  try {
+    if (on) window.localStorage.setItem(DEMO_KEY, "1");
+    else window.localStorage.removeItem(DEMO_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+  window.dispatchEvent(new Event(EVENT));
+}
+
+export function getDemoSnapshot(): string {
+  try {
+    return window.localStorage.getItem(DEMO_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** Forget everything on this phone: farm, sample choice, savings, cached plan. */
+export function clearEverything() {
+  try {
+    for (const key of [KEY, DEMO_KEY, "nehri.ledger.v1", "nehri.lastPlan.v1", "nehri.forecast.v1"]) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    /* storage unavailable */
+  }
+  window.dispatchEvent(new Event(EVENT));
+  window.dispatchEvent(new Event("nehri-ledger-change"));
+}

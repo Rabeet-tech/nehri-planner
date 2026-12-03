@@ -28,19 +28,20 @@
     "rupees": "Rs",
     "dieselUnit": "L diesel",
     "listen": "Listen",
-    "listening": "Playing audio...",
+    "listening": "Stop",
     "replay": "Replay",
     "ok": "OK",
     "okConfirmed": "Confirmed",
     "overrideRun": "I'll still run it",
     "howDecidedLink": "How we decided",
-    "savingLine": "Saves Rs {pkr} · {litres} L diesel"
+    "savingLine": "Saves Rs {pkr} · {litres} L diesel",
+    "noUrduVoice": "No Urdu voice on this device"
   },
   "turn": {
     "nextTurnLabel": "Next canal turn",
     "dayName": "Tue night,",
     "timeLine": "{time} AM",
-    "countdownLine": "in {d} day, {h} hrs",
+    "countdownLine": "in {d}d {h}h",
     "durationLine": "{min}-min turn",
     "canalBadge": "Canal water"
   },
@@ -49,7 +50,8 @@
     "turnTag": "Turn",
     "rainUnit": "mm",
     "days": {
-      "today": "Mon",
+      "today": "Today",
+      "mon": "Mon",
       "tue": "Tue",
       "wed": "Wed",
       "thu": "Thu",
@@ -64,16 +66,27 @@
     "acres": "acres",
     "crops": {
       "wheat": "Wheat",
-      "sugarcane": "Sugarcane"
+      "rice": "Rice",
+      "sugarcane": "Sugarcane",
+      "cotton": "Cotton"
     },
     "stage": {
       "wheat": "Crown root stage",
-      "sugarcane": "Tillering stage"
+      "rice": "Seedling stage",
+      "sugarcane": "Tillering stage",
+      "cotton": "Growing stage"
     },
     "moistureDaysLine": "Water for {n} days",
     "acresStageLine": "{n} acres",
     "stressLine": "Stress line {pct}",
-    "fillLabel": "{pct} moisture"
+    "fillLabel": "{pct} moisture",
+    "growth": {
+      "early": "Early growth",
+      "growing": "Growing",
+      "full": "Full growth"
+    },
+    "estimate": "Estimate",
+    "acresApprox": "about {n} acres"
   },
   "trace": {
     "stepPrefix": "Step",
@@ -125,16 +138,21 @@
     "enoughFor": "Enough soil moisture for {n} days",
     "balanceTitle": "This week's balance",
     "canal": "Canal turn",
-    "rain": "Rain",
+    "rain": "Rain (7 days)",
     "tubewell": "Tubewell",
-    "et": "Heat & crop use",
+    "et": "Crop water use (7 days)",
     "net": "Net change",
     "adviceTitle": "Advice",
     "advice": {
       "wheat": "Wheat has enough water. Skip the tubewell and wait for Tuesday's canal turn.",
-      "sugarcane": "Sugarcane is close to its stress line. Give it the canal water first on Tuesday."
+      "sugarcane": "Sugarcane is close to its stress line. Give it the canal water first on Tuesday.",
+      "rice": "Rice needs standing water. Give it the canal water first.",
+      "cotton": "Cotton has enough water for now. Wait for your next canal turn."
     },
-    "tankLabel": "Water in the soil"
+    "tankLabel": "Water in the soil",
+    "adviceOk": "{crop} has enough soil moisture for now. No tubewell needed; wait for your next canal turn.",
+    "adviceLow": "{crop} is close to its stress line. Give this field the canal water first on your next turn.",
+    "estimateNote": "This is an estimate from the weather and your crop, not a soil sensor."
   },
   "savings": {
     "title": "This season's savings",
@@ -171,7 +189,10 @@
     "download": "Save image",
     "sendWhatsApp": "Open WhatsApp",
     "close": "Close",
-    "bigLitresShort": "{n}M litres"
+    "bigLitresShort": "{n}M litres",
+    "emptyTitle": "No savings recorded yet",
+    "emptyBody": "Tap «OK» on a night alert. Every time you skip the tubewell, the saving adds up here.",
+    "yourCrops": "This season · {crops}"
   },
   "voice": {
     "title": "Ask by voice",
@@ -196,7 +217,7 @@
       "confirmSkip": "Done. The tubewell stays off tonight. Rs {pkr} saved and added to your ledger.",
       "override": "Okay, your call. If you run it, keep it under {hours} hours.",
       "soilDry": "Thanks, that helps. We've lowered the sugarcane field's moisture estimate. Give sugarcane an extra half hour on Tuesday's turn.",
-      "nextTurn": "Your next canal turn is Tuesday night at {time} AM, for {min} minutes.",
+      "nextTurn": "Your next canal turn is {day} at {time}, for {min} minutes.",
       "rain": "{mm} mm of rain is expected on Thursday. That's why you don't need the tubewell tonight.",
       "savings": "You've saved Rs {pkr} so far this season.",
       "unknown": "Sorry, I didn't understand. Try tapping one of the examples below."
@@ -332,5 +353,28 @@
     "error": "Couldn't connect · sample — tap to retry",
     "sample": "Sample data",
     "offline": "Offline · last plan — tap to retry"
+  },
+  "welcome": {
+    "appName": "Nehri Planner",
+    "title": "Welcome",
+    "body": "We'll tell you how much water your crop needs. Save water, save money.",
+    "point1": "A voice message 12 hours before every canal turn",
+    "point2": "When to skip the tubewell, so you save diesel and money",
+    "point3": "Just speak; no typing needed",
+    "start": "Add my farm",
+    "startNote": "Takes 2 minutes",
+    "demo": "See a sample farm first"
+  },
+  "today": {
+    "sampleTitle": "You're looking at a sample farm",
+    "sampleBody": "This is an example farm in Sahiwal. Add your farm so the advice is for you.",
+    "noAdviceTitle": "Couldn't get today's advice",
+    "noAdviceBody": "Check your internet. As soon as it connects, your farm's decision will appear here.",
+    "loadingTitle": "The agents are working out your farm…",
+    "retry": "Try again",
+    "editFarm": "Change my farm details",
+    "startOver": "Start over",
+    "weatherLive": "Real weather · Open-Meteo",
+    "weatherSample": "Sample weather"
   }
 }

@@ -67,6 +67,12 @@ const DISTRICT_COORDS: [RegExp, number, number][] = [
   [/لاہور|lahore/i, 31.5204, 74.3587],
 ];
 
+/** District name (Urdu or English) -> coordinates; Sahiwal when unknown. */
+export function districtCoords(district: string | null | undefined): { lat: number; lng: number } {
+  const hit = district ? DISTRICT_COORDS.find(([re]) => re.test(district)) : undefined;
+  return hit ? { lat: hit[1], lng: hit[2] } : { lat: 30.6682, lng: 73.1114 };
+}
+
 const DAY_NAMES: Record<string, string> = {
   mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday",
 };

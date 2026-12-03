@@ -25,6 +25,7 @@ import {
 import { toLakh, toMillion, totalsForHours, type PumpType } from "@/lib/pump";
 import { renderShareCard } from "@/lib/shareCard";
 import { ty } from "@/lib/type";
+import { useFarm } from "@/lib/useFarm";
 import { useCountUp } from "@/lib/useCountUp";
 
 const PUMPS: { id: PumpType; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -42,12 +43,16 @@ const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
  */
 export default function SavingsPage() {
   const { locale, dir, t } = useI18n();
-  const [pump, setPump] = useState<PumpType>("diesel");
+  const farm = useFarm();
+  const [pump, setPump] = useState<PumpType>(
+    farm?.pump === "electric" || farm?.pump === "solar" ? farm.pump : "diesel",
+  );
   const [sharing, setSharing] = useState(false);
   const [preview, setPreview] = useState<{ url: string; text: string } | null>(null);
 
   const raw = useSyncExternalStore(subscribeLedger, getLedgerSnapshot, getLedgerServerSnapshot);
-  const entries = useMemo(() => [...parseLedger(raw), ...SEASON_SEED], [raw]);
+  // A farmer sees only their own history; the sample farm keeps its example season.
+  const entries = useMemo(() => (farm ? parseLedger(raw) : [...parseLedger(raw), ...SEASON_SEED]), [raw, farm]);
   const deviceIds = useMemo(() => new Set(parseLedger(raw).map((e) => e.id)), [raw]);
 
   const followed = entries.filter((e) => e.decision === "followed");
@@ -129,7 +134,13 @@ export default function SavingsPage() {
 
       <header className="flex flex-col gap-0.5 px-1">
         <h1 className={`font-bold text-ink ${ty(locale, "title")}`}>{t.savings.title}</h1>
-        <p className={`text-ink-muted ${ty(locale, "caption")}`}>{t.savings.subtitle}</p>
+        <p className={`text-ink-muted ${ty(locale, "caption")}`}>
+          {farm
+            ? fillTpl(t.savings.yourCrops, {
+                crops: farm.crops.map((c) => t.tanks.crops[c]).join(locale === "ur" ? "، " : ", "),
+              })
+            : t.savings.subtitle}
+        </p>
       </header>
 
       {/* Pump switch: savings follow the pump */}
@@ -218,6 +229,12 @@ export default function SavingsPage() {
       <section className="apple-card rounded-[20px] p-4 flex flex-col">
         <h2 className={`font-bold text-ink pb-1 ${ty(locale, "heading")}`}>{t.savings.historyTitle}</h2>
         <ul className="flex flex-col divide-y divide-outline-variant">
+          {entries.length === 0 && (
+            <li className="py-3 flex flex-col gap-1">
+              <span className={`font-bold text-ink ${ty(locale, "small")}`}>{t.savings.emptyTitle}</span>
+              <span className={`text-ink-muted ${ty(locale, "caption")}`}>{t.savings.emptyBody}</span>
+            </li>
+          )}
           {entries.slice(0, 6).map((e) => {
             const ok = e.decision === "followed";
             const pkr = totalsForHours(e.hours, pump).pkr;

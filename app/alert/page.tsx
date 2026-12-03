@@ -11,6 +11,7 @@ import { VoiceNotePlayer } from "@/components/VoiceNotePlayer";
 import { addLedgerEntry, removeLedgerEntry } from "@/lib/ledger";
 import { classifyReply } from "@/lib/replyIntent";
 import { ty } from "@/lib/type";
+import { useFarm } from "@/lib/useFarm";
 import { VERDICT_THEME } from "@/lib/verdictTheme";
 
 type Phase = "pending" | "confirmed" | "overridden";
@@ -27,6 +28,8 @@ export default function NightAlertPage() {
   const { locale, t } = useI18n();
   const plan = usePlan();
   const rec = plan.recommendation;
+  const farm = useFarm();
+  const noAdvice = Boolean(farm) && plan.status !== "live" && plan.status !== "offline";
   const theme = VERDICT_THEME[rec.action];
   const pkr = rec.saving.pkr.toLocaleString("en-US");
 
@@ -75,6 +78,27 @@ export default function NightAlertPage() {
   return (
     <div className="min-h-[100dvh] w-full max-w-[375px] mx-auto px-4 pt-4 pb-6 flex flex-col gap-4">
       <TopBar />
+
+      {noAdvice ? (
+        <main className="flex-1 flex flex-col items-center justify-center text-center gap-3 px-4">
+          <p className={`font-bold text-ink ${ty(locale, "title")}`}>
+            {plan.status === "loading" ? t.today.loadingTitle : t.today.noAdviceTitle}
+          </p>
+          {plan.status !== "loading" && (
+            <>
+              <p className={`text-ink-muted ${ty(locale, "small")}`}>{t.today.noAdviceBody}</p>
+              <button
+                type="button"
+                onClick={plan.refresh}
+                className={`min-h-11 px-4 rounded-[14px] tactile-keycap text-ink font-bold cursor-pointer ${ty(locale, "small")}`}
+              >
+                {t.today.retry}
+              </button>
+            </>
+          )}
+        </main>
+      ) : (
+      <>
 
       {/* Notification context */}
       <p
@@ -195,6 +219,8 @@ export default function NightAlertPage() {
           </div>
         )}
       </footer>
+      </>
+      )}
     </div>
   );
 }

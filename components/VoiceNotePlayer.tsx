@@ -20,7 +20,7 @@ interface VoiceNotePlayerProps {
  */
 export function VoiceNotePlayer({ speechText, audioUrl }: VoiceNotePlayerProps) {
   const { locale, t } = useI18n();
-  const { playing, progress, durationSec, toggle } = useVoicePlayback({
+  const { playing, progress, durationSec, unavailable, toggle } = useVoicePlayback({
     speechText,
     audioUrl,
     locale,
@@ -78,8 +78,11 @@ export function VoiceNotePlayer({ speechText, audioUrl }: VoiceNotePlayerProps) 
         </span>
       </div>
 
-      <span className={`text-ink-muted text-center ${ty(locale, "micro")}`}>
-        {notStarted ? t.alert.tapToListen : t.alert.voiceNoteLabel}
+      <span
+        role="status"
+        className={`text-center ${unavailable ? "text-alert font-bold" : "text-ink-muted"} ${ty(locale, "micro")}`}
+      >
+        {unavailable ? t.verdict.noUrduVoice : notStarted ? t.alert.tapToListen : t.alert.voiceNoteLabel}
       </span>
     </div>
   );

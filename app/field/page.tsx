@@ -3,20 +3,15 @@
 import React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { SAHIWAL_DEMO_STATE, type CropTankData } from "@/i18n";
+import type { CropTankData } from "@/i18n";
+import { CropIcon } from "@/components/CropIcon";
 import { BottomNav } from "@/components/BottomNav";
-import {
-  CanalGateIcon,
-  RainIcon,
-  SugarcaneIcon,
-  SunIcon,
-  TubewellOnIcon,
-  WheatIcon,
-} from "@/components/Icons";
-import { Bdi, Tpl, useI18n } from "@/components/LanguageProvider";
+import { CanalGateIcon, RainIcon, SunIcon, TubewellOnIcon } from "@/components/Icons";
+import { Bdi, fillTpl, Tpl, useI18n } from "@/components/LanguageProvider";
 import { TopBar } from "@/components/TopBar";
 import { WaterTank } from "@/components/WaterTank";
 import { ty } from "@/lib/type";
+import { useFarmView } from "@/lib/useFarmView";
 
 type CropId = CropTankData["id"];
 
@@ -28,7 +23,7 @@ type CropId = CropTankData["id"];
 export default function FieldPage() {
   const { locale, t } = useI18n();
   const params = useSearchParams();
-  const tanks = SAHIWAL_DEMO_STATE.tanks;
+  const { tanks } = useFarmView();
   const requested = params.get("crop");
   const tank = tanks.find((x) => x.id === requested) ?? tanks[0];
 
@@ -39,16 +34,21 @@ export default function FieldPage() {
   const net = tank.balance.canal + tank.balance.rain + tank.balance.tubewell + tank.balance.et;
 
   const hrefFor = (id: CropId) => `/field?crop=${id}${locale === "en" ? "&lang=en" : ""}`;
-  const CropIcon = tank.id === "wheat" ? WheatIcon : SugarcaneIcon;
+  const advice = tank.estimate
+    ? fillTpl(isWater ? t.field.adviceOk : t.field.adviceLow, { crop: cropName })
+    : t.field.advice[tank.id];
 
   const scale = [tank.capacityMm, Math.round(tank.capacityMm * 0.75), Math.round(tank.capacityMm * 0.5), stressMm];
 
-  const rows: { key: keyof typeof tank.balance; icon: React.ReactNode; label: string }[] = [
+  const allRows: { key: keyof typeof tank.balance; icon: React.ReactNode; label: string }[] = [
     { key: "canal", icon: <CanalGateIcon className="w-5 h-5 text-turn" />, label: t.field.canal },
     { key: "rain", icon: <RainIcon className="w-5 h-5 text-water" />, label: t.field.rain },
     { key: "tubewell", icon: <TubewellOnIcon className="w-5 h-5 text-run" />, label: t.field.tubewell },
     { key: "et", icon: <SunIcon className="w-5 h-5 text-wheat" />, label: t.field.et },
   ];
+  // For the farmer's own fields we only know the forecast rain and crop use;
+  // canal and tubewell amounts aren't measured, so they aren't shown as numbers.
+  const rows = tank.estimate ? allRows.filter((r) => r.key === "rain" || r.key === "et") : allRows;
 
   return (
     <div className="min-h-screen w-full max-w-[375px] mx-auto px-4 pt-4 pb-28 flex flex-col gap-4">
@@ -60,7 +60,7 @@ export default function FieldPage() {
             isWater ? "bg-water-fill text-water" : "bg-run-fill text-run"
           }`}
         >
-          <CropIcon className="w-6 h-6" />
+          <CropIcon crop={tank.id} className="w-6 h-6" />
         </span>
         <div className="flex flex-col min-w-0">
           <h1 className={`font-bold text-ink ${ty(locale, "title")}`}>
@@ -69,7 +69,7 @@ export default function FieldPage() {
           <span className={`text-ink-muted ${ty(locale, "caption")}`}>
             <Tpl
               text={t.field.metaLine}
-              values={{ n: tank.acres, stage: t.tanks.stage[tank.id] }}
+              values={{ n: tank.acres, stage: tank.growth ? t.tanks.growth[tank.growth] : t.tanks.stage[tank.id] }}
               plainKeys={["stage"]}
             />
           </span>
@@ -164,7 +164,10 @@ export default function FieldPage() {
         <span className={`font-bold ${isWater ? "text-skip" : "text-turn"} ${ty(locale, "micro")}`}>
           {t.field.adviceTitle}
         </span>
-        <p className={`text-ink ${ty(locale, "small")}`}>{t.field.advice[tank.id]}</p>
+        <p className={`text-ink ${ty(locale, "small")}`}>{advice}</p>
+        {tank.estimate && (
+          <p className={`text-ink-muted ${ty(locale, "micro")}`}>{t.field.estimateNote}</p>
+        )}
       </section>
 
       {/* What filled and drained it */}

@@ -34,7 +34,12 @@ export function SpeakButton({
   autoPlay = false,
 }: SpeakButtonProps) {
   const { locale, t } = useI18n();
-  const { playing, toggle, play } = useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange });
+  const { playing, unavailable, toggle, play } = useVoicePlayback({
+    speechText,
+    audioUrl,
+    locale,
+    onPlayingChange,
+  });
 
   useEffect(() => {
     if (!autoPlay) return;
@@ -44,7 +49,11 @@ export function SpeakButton({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const label = playing ? t.verdict.listening : (labelOverride ?? t.verdict.listen);
+  const label = unavailable
+    ? t.verdict.noUrduVoice
+    : playing
+      ? t.verdict.listening
+      : (labelOverride ?? t.verdict.listen);
 
   const surfaceClass =
     variant === "primary"
@@ -66,9 +75,15 @@ export function SpeakButton({
     >
       {/* Speaker icon is a "play" glyph: never mirrored in RTL */}
       <span dir="ltr" className="inline-flex shrink-0">
-        <SpeakerIcon className={`${size === "sm" ? "w-5 h-5" : "w-6 h-6"} ${playing ? "animate-pulse" : ""}`} />
+        {playing ? (
+          <svg viewBox="0 0 24 24" className={size === "sm" ? "w-5 h-5" : "w-6 h-6"} fill="currentColor" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+          </svg>
+        ) : (
+          <SpeakerIcon className={size === "sm" ? "w-5 h-5" : "w-6 h-6"} />
+        )}
       </span>
-      <span>{label}</span>
+      <span className={unavailable ? "text-[0.8em] leading-tight" : "whitespace-nowrap"}>{label}</span>
     </button>
   );
 }
