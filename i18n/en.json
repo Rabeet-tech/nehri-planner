@@ -249,7 +249,8 @@
       "Faisalabad",
       "Multan",
       "Bahawalpur",
-      "Lahore"
+      "Lahore",
+      "Other"
     ],
     "crop": {
       "title": "What are you growing?",
@@ -298,7 +299,8 @@
         "evening": "Evening"
       },
       "summary": "{day} {period}, {time} · {min} min",
-      "durationValue": "{n} min"
+      "durationValue": "{n} min",
+      "manual": "Choose it myself"
     },
     "days": {
       "mon": "Mon",
@@ -333,7 +335,9 @@
       "demoCode": "Demo code: {code}",
       "wrongCode": "That code isn't right. Try again.",
       "changeNumber": "Change number",
-      "verify": "Verify"
+      "verify": "Verify",
+      "wrongNumber": "That doesn't look like a mobile number. Write it like {ex}",
+      "looksRight": "Number: {phone}"
     },
     "done": {
       "title": "Your farm is ready!",
@@ -344,6 +348,15 @@
       "title": "Add your farm",
       "body": "2 minutes, mostly by voice — you're seeing a sample now",
       "cta": "Start"
+    },
+    "need": {
+      "name": "Type your name",
+      "district": "Choose your district",
+      "crop": "Choose at least one crop",
+      "sowing": "Tell us when you sowed",
+      "soil": "Choose your soil",
+      "turn": "Say your turn, or choose it yourself",
+      "pump": "Choose your tubewell type"
     }
   },
   "plan": {

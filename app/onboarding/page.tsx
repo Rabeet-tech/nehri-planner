@@ -32,10 +32,13 @@ import {
   type SoilKey,
 } from "@/lib/farmProfile";
 import { parseTurn } from "@/lib/parseTurn";
-import { pickVoice } from "@/lib/useVoicePlayback";
+import { cleanPhoneInput, parsePkMobile, toLatinDigits } from "@/lib/phone";
 import { ty } from "@/lib/type";
 
 const TOTAL = 7;
+/** Step 0 (language) is skipped: the welcome screen already has the language switch. */
+const FIRST = 1;
+const SHOWN_TOTAL = TOTAL - FIRST;
 const DEMO_OTP = "123456";
 const DEFAULT_TURN: CanalTurn = { day: "tue", hour: 2, minute: 30, period: "night", durationMin: 90 };
 
@@ -134,15 +137,15 @@ function SoilSwatch({ kind }: { kind: SoilKey }) {
 /* ---------- the flow ---------- */
 
 export default function OnboardingPage() {
-  const { locale, t, setLocale } = useI18n();
+  const { locale, t } = useI18n();
   const o = t.onboarding;
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(FIRST);
 
   const [name, setName] = useState("");
   const [district, setDistrict] = useState<number | null>(null);
   const [crops, setCrops] = useState<CropKey[]>([]);
   const [sowing, setSowing] = useState<FarmProfile["sowing"] | null>(null);
-  const [acres, setAcres] = useState(12);
+  const [acres, setAcres] = useState(5);
   const [soil, setSoil] = useState<SoilKey | null>(null);
   const [turn, setTurn] = useState<CanalTurn | null>(null);
   const [heard, setHeard] = useState<string | null>(null);
@@ -154,9 +157,10 @@ export default function OnboardingPage() {
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(false);
 
-  const phoneDigits = phone.replace(/\D/g, "").replace(/^0/, "");
-  const phoneValid = /^3\d{9}$/.test(phoneDigits);
-  const phoneDisplay = phoneValid ? `+92 ${phoneDigits.slice(0, 3)} ${phoneDigits.slice(3)}` : "";
+  const mobile = parsePkMobile(phone);
+  const phoneDigits = mobile.local;
+  const phoneValid = mobile.valid;
+  const phoneDisplay = mobile.display;
 
   const canNext = [
     true,
@@ -167,6 +171,34 @@ export default function OnboardingPage() {
     pump !== null,
     false, // phone step has its own buttons
   ][step];
+
+  /** Tell the farmer exactly what's missing instead of a silent grey button. */
+  const missing: string | null =
+    step === 1
+      ? name.trim().length < 2
+        ? o.need.name
+        : district === null
+          ? o.need.district
+          : null
+      : step === 2
+        ? crops.length === 0
+          ? o.need.crop
+          : sowing === null
+            ? o.need.sowing
+            : null
+        : step === 3
+          ? soil === null
+            ? o.need.soil
+            : null
+          : step === 4
+            ? turn === null
+              ? o.need.turn
+              : null
+            : step === 5
+              ? pump === null
+                ? o.need.pump
+                : null
+              : null;
 
   const turnSummary = (tn: CanalTurn) =>
     fillTpl(o.turn.summary, {
@@ -241,7 +273,7 @@ export default function OnboardingPage() {
     <div className="min-h-[100dvh] w-full max-w-[375px] mx-auto px-4 pt-4 flex flex-col gap-4">
       {/* Top: back, progress, language */}
       <div className="flex items-center gap-3">
-        {step > 0 ? (
+        {step > FIRST ? (
           <button
             type="button"
             onClick={() => setStep((s) => s - 1)}
@@ -262,12 +294,12 @@ export default function OnboardingPage() {
           className="flex-1 h-2 rounded-full apple-soft overflow-hidden"
           role="progressbar"
           aria-valuemin={1}
-          aria-valuemax={TOTAL}
-          aria-valuenow={step + 1}
+          aria-valuemax={SHOWN_TOTAL}
+          aria-valuenow={step}
         >
           <div
             className="h-full rounded-full bg-water transition-[width] duration-300"
-            style={{ width: `${((step + 1) / TOTAL) * 100}%` }}
+            style={{ width: `${(step / SHOWN_TOTAL) * 100}%` }}
           />
         </div>
         <LangSwitch />
@@ -277,7 +309,7 @@ export default function OnboardingPage() {
       <div className="flex items-start justify-between gap-3 px-1">
         <div className="flex flex-col min-w-0">
           <span className={`text-ink-muted ${ty(locale, "micro")}`}>
-            <Tpl text={o.stepLine} values={{ n: step + 1, total: TOTAL }} />
+            <Tpl text={o.stepLine} values={{ n: step, total: SHOWN_TOTAL }} />
           </span>
           <h1 className={`font-bold text-ink ${ty(locale, "title")}`}>{titles[step]}</h1>
         </div>
@@ -292,62 +324,6 @@ export default function OnboardingPage() {
       </div>
 
       <main key={step} className="flex-1 flex flex-col gap-4 rise-in">
-        {/* 1. Language */}
-        {step === 0 && (
-          <>
-            <div className="grid grid-cols-1 gap-3">
-              {(["ur", "en"] as const).map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  role="radio"
-                  aria-checked={locale === lang}
-                  lang={lang}
-                  onClick={() => {
-                    setLocale(lang);
-                    // Greet only in a real voice for that language (never Urdu in an English voice).
-                    const voice = pickVoice(lang);
-                    if (voice) {
-                      const u = new SpeechSynthesisUtterance(
-                        lang === "ur" ? "السلام علیکم! نہری پلانر میں خوش آمدید۔" : "Welcome to Nehri Planner!",
-                      );
-                      u.voice = voice;
-                      u.lang = voice.lang;
-                      try {
-                        window.speechSynthesis.cancel();
-                        window.speechSynthesis.speak(u);
-                      } catch {
-                        /* no speech engine */
-                      }
-                    }
-                  }}
-                  className={`min-h-24 rounded-[22px] px-5 flex items-center justify-between gap-3 transition-all cursor-pointer ${
-                    locale === lang ? "bg-water-fill ring-2 ring-water" : "apple-card"
-                  }`}
-                >
-                  <span
-                    className={
-                      lang === "ur"
-                        ? "font-urdu text-[30px] leading-[2] text-ink font-bold"
-                        : "font-sans text-[26px] text-ink font-bold"
-                    }
-                  >
-                    {lang === "ur" ? "اردو" : "English"}
-                  </span>
-                  <span
-                    className={`w-8 h-8 rounded-full inline-flex items-center justify-center ${
-                      locale === lang ? "bg-water text-white" : "apple-soft"
-                    }`}
-                  >
-                    {locale === lang && <CheckIcon className="w-4 h-4" />}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <p className={`px-1 text-ink-muted ${ty(locale, "caption")}`}>{o.language.hint}</p>
-          </>
-        )}
-
         {/* 2. You */}
         {step === 1 && (
           <>
@@ -563,7 +539,7 @@ export default function OnboardingPage() {
                 onClick={() => setTurn(DEFAULT_TURN)}
                 className={`self-center min-h-11 px-4 text-water font-bold underline underline-offset-4 cursor-pointer ${ty(locale, "caption")}`}
               >
-                {o.turn.fixHint}
+                {o.turn.manual}
               </button>
             )}
           </>
@@ -607,18 +583,31 @@ export default function OnboardingPage() {
               <>
                 <label className="flex flex-col gap-1.5">
                   <Label>{o.phone.phoneLabel}</Label>
-                  <div dir="ltr" className="flex items-center gap-2 min-h-14 rounded-[16px] apple-soft px-4 focus-within:ring-2 focus-within:ring-water">
-                    <span className="font-sans font-bold text-ink-muted text-[17px]">+92</span>
-                    <input
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value.replace(/[^\d ]/g, "").slice(0, 13))}
-                      inputMode="tel"
-                      autoComplete="tel-national"
-                      placeholder="300 1234567"
-                      className="flex-1 min-w-0 bg-transparent outline-none font-sans text-[19px] tracking-wide tabular-nums text-ink placeholder:text-ink-muted/50"
-                    />
-                  </div>
+                  <input
+                    dir="ltr"
+                    value={phone}
+                    onChange={(e) => setPhone(cleanPhoneInput(e.target.value))}
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="0300 1234567"
+                    aria-invalid={mobile.looksWrong}
+                    className={`min-h-14 rounded-[16px] apple-soft px-4 outline-none font-sans text-[20px] tracking-wide tabular-nums text-ink placeholder:text-ink-muted/50 focus:ring-2 ${
+                      mobile.looksWrong ? "ring-2 ring-alert" : "focus:ring-water"
+                    }`}
+                  />
                 </label>
+                <p
+                  role="status"
+                  className={`px-1 min-h-6 ${
+                    mobile.looksWrong ? "text-alert font-bold" : "text-turn font-bold"
+                  } ${ty(locale, "caption")}`}
+                >
+                  {mobile.looksWrong ? (
+                    <Tpl text={o.phone.wrongNumber} values={{ ex: "0300 1234567" }} />
+                  ) : mobile.valid ? (
+                    <Tpl text={o.phone.looksRight} values={{ phone: mobile.display }} />
+                  ) : null}
+                </p>
                 <button
                   type="button"
                   disabled={!phoneValid}
@@ -639,7 +628,7 @@ export default function OnboardingPage() {
                     dir="ltr"
                     value={code}
                     onChange={(e) => {
-                      setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                      setCode(toLatinDigits(e.target.value).replace(/\D/g, "").slice(0, 6));
                       setCodeError(false);
                     }}
                     inputMode="numeric"
@@ -679,7 +668,12 @@ export default function OnboardingPage() {
 
       {/* Next */}
       {step < 6 && (
-        <div className="sticky bottom-0 -mx-4 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-field via-field to-field/0">
+        <div className="sticky bottom-0 -mx-4 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-field via-field to-field/0 flex flex-col gap-1.5">
+          {!canNext && missing && (
+            <p role="status" className={`text-center text-ink-muted ${ty(locale, "caption")}`}>
+              {missing}
+            </p>
+          )}
           <button
             type="button"
             disabled={!canNext}
