@@ -1,0 +1,336 @@
+{
+  "appName": "Nehri Planner",
+  "header": {
+    "todayTitle": "Today",
+    "farmerContext": "Haji Ghulam Rasool · Sahiwal",
+    "acresSuffix": "acres",
+    "langSwitchLabel": "Switch language",
+    "langUrdu": "اردو",
+    "langEn": "EN"
+  },
+  "verdict": {
+    "skip": {
+      "headline": "Skip the tubewell tonight",
+      "badge": "Save diesel"
+    },
+    "run": {
+      "headline": "Run the tubewell tonight",
+      "badge": "Crop needs water"
+    },
+    "turn": {
+      "headline": "Canal turn arrives today",
+      "badge": "Canal water"
+    },
+    "alert": {
+      "headline": "Urgent field alert",
+      "badge": "Critical"
+    },
+    "rupees": "Rs",
+    "dieselUnit": "L diesel",
+    "listen": "Listen",
+    "listening": "Playing audio...",
+    "replay": "Replay",
+    "ok": "OK",
+    "okConfirmed": "Confirmed",
+    "overrideRun": "I'll still run it",
+    "howDecidedLink": "How we decided",
+    "savingLine": "Saves Rs {pkr} · {litres} L diesel"
+  },
+  "turn": {
+    "nextTurnLabel": "Next canal turn",
+    "dayName": "Tue night,",
+    "timeLine": "{time} AM",
+    "countdownLine": "in {d} day, {h} hrs",
+    "durationLine": "{min}-min turn",
+    "canalBadge": "Canal water"
+  },
+  "weather": {
+    "title": "{n}-day weather",
+    "turnTag": "Turn",
+    "rainUnit": "mm",
+    "days": {
+      "today": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "tanks": {
+    "sectionTitle": "Pani Khata",
+    "stressLabel": "Stress line",
+    "acres": "acres",
+    "crops": {
+      "wheat": "Wheat",
+      "sugarcane": "Sugarcane"
+    },
+    "stage": {
+      "wheat": "Crown root stage",
+      "sugarcane": "Tillering stage"
+    },
+    "moistureDaysLine": "Water for {n} days",
+    "acresStageLine": "{n} acres",
+    "stressLine": "Stress line {pct}",
+    "fillLabel": "{pct} moisture"
+  },
+  "trace": {
+    "stepPrefix": "Step",
+    "statusDone": "Verified",
+    "expandDetails": "View details",
+    "hideDetails": "Hide details",
+    "durationLine": "{s} s"
+  },
+  "nav": {
+    "today": "Today",
+    "myTurn": "My Turn",
+    "speak": "Speak",
+    "myFields": "My Fields",
+    "savings": "Savings"
+  },
+  "alert": {
+    "openAlert": "Tonight's alert",
+    "close": "Close",
+    "contextLine": "{h} hours before your canal turn",
+    "subline": "Rain is expected Thursday. You'll save Rs {pkr}.",
+    "voiceNoteLabel": "Voice note",
+    "tapToListen": "Tap to listen",
+    "holdToReply": "Hold the mic and reply by voice",
+    "recording": "Listening… let go when you're done",
+    "processing": "Understanding…",
+    "youSaid": "You said",
+    "simulatedReply": "Okay, I won't run it tonight",
+    "unclear": "Sorry, I didn't catch that. Tap a button below.",
+    "confirmedTitle": "Done. The tubewell stays off tonight",
+    "confirmedBody": "Rs {pkr} and {litres} L of diesel added to your savings.",
+    "overrideTitle": "Okay, it's your call",
+    "overrideBody": "We've noted it. Your next advice will take this into account.",
+    "undo": "Change my answer",
+    "backToToday": "Go to Today",
+    "seeSavings": "See your savings"
+  },
+  "howWeDecided": {
+    "title": "How we decided",
+    "subtitle": "Three agents worked out your field's numbers together.",
+    "finalVerdictLabel": "Final verdict",
+    "metaLine": "{n} agents · {s} s",
+    "rawTraceTitle": "Raw agent trace",
+    "rawTraceHint": "For judges and agronomists — each agent's actual output",
+    "listenSummary": "Listen to why"
+  },
+  "field": {
+    "titleLine": "{crop} water tank",
+    "metaLine": "{n} acres · {stage}",
+    "enoughFor": "Enough soil moisture for {n} days",
+    "balanceTitle": "This week's balance",
+    "canal": "Canal turn",
+    "rain": "Rain",
+    "tubewell": "Tubewell",
+    "et": "Heat & crop use",
+    "net": "Net change",
+    "adviceTitle": "Advice",
+    "advice": {
+      "wheat": "Wheat has enough water. Skip the tubewell and wait for Tuesday's canal turn.",
+      "sugarcane": "Sugarcane is close to its stress line. Give it the canal water first on Tuesday."
+    },
+    "tankLabel": "Water in the soil"
+  },
+  "savings": {
+    "title": "This season's savings",
+    "subtitle": "Rabi 2026 · wheat and sugarcane",
+    "pumpLabel": "Your pump",
+    "pumps": {
+      "diesel": "Diesel",
+      "electric": "Grid",
+      "solar": "Solar"
+    },
+    "rupees": "Rs {pkr}",
+    "heroDiesel": "{n} L of diesel saved",
+    "heroElectric": "{n} units of electricity saved",
+    "heroSolar": "of groundwater saved",
+    "bigLitres": "{n} million L",
+    "solarNote": "Solar power is almost free, so the real saving is groundwater.",
+    "statHours": "Tubewell hours avoided",
+    "statWater": "Water saved",
+    "statFollowed": "Advice followed",
+    "hoursValue": "{n} hrs",
+    "timesValue": "{n} times",
+    "historyTitle": "Recent decisions",
+    "historyFollowed": "Skipped the tubewell",
+    "historyOverridden": "Ran the tubewell",
+    "historySaved": "+Rs {pkr}",
+    "todayBadge": "Just now",
+    "share": "Share on WhatsApp",
+    "preparing": "Making your card…",
+    "brand": "Nehri Planner",
+    "cardTitle": "My savings this season",
+    "cardFooter": "Nehri Planner — make every canal turn count",
+    "shareText": "Nehri Planner helped me save {what} this season.",
+    "previewTitle": "Share card",
+    "download": "Save image",
+    "sendWhatsApp": "Open WhatsApp",
+    "close": "Close",
+    "bigLitresShort": "{n}M litres"
+  },
+  "voice": {
+    "title": "Ask by voice",
+    "subtitle": "Urdu or English — the way you'd normally talk",
+    "holdHint": "Hold the mic and speak",
+    "trySaying": "Try saying",
+    "examples": [
+      "Okay, skip it",
+      "The soil is dry",
+      "When is my next turn?",
+      "When will it rain?"
+    ],
+    "you": "You",
+    "app": "Nehri Planner",
+    "routedTo": "Answered by:",
+    "agents": {
+      "scheduleWeather": "Schedule & Weather agent",
+      "cropWater": "Crop Water-Need agent",
+      "actionAlert": "Action & Alert agent"
+    },
+    "answers": {
+      "confirmSkip": "Done. The tubewell stays off tonight. Rs {pkr} saved and added to your ledger.",
+      "override": "Okay, your call. If you run it, keep it under {hours} hours.",
+      "soilDry": "Thanks, that helps. We've lowered the sugarcane field's moisture estimate. Give sugarcane an extra half hour on Tuesday's turn.",
+      "nextTurn": "Your next canal turn is Tuesday night at {time} AM, for {min} minutes.",
+      "rain": "{mm} mm of rain is expected on Thursday. That's why you don't need the tubewell tonight.",
+      "savings": "You've saved Rs {pkr} so far this season.",
+      "unknown": "Sorry, I didn't understand. Try tapping one of the examples below."
+    },
+    "changeChip": "{v} min · sugarcane",
+    "ledgerChip": "{pkr} saved",
+    "clear": "New question"
+  },
+  "onboarding": {
+    "stepLine": "Step {n} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Save my farm",
+    "skipForNow": "Not now",
+    "language": {
+      "title": "Choose your language",
+      "hint": "You can switch any time from the top bar",
+      "greeting": "Welcome to Nehri Planner!"
+    },
+    "you": {
+      "title": "About you",
+      "nameLabel": "Your name",
+      "namePlaceholder": "e.g. Haji Ghulam Rasool",
+      "districtLabel": "Your district"
+    },
+    "districts": [
+      "Sahiwal",
+      "Okara",
+      "Faisalabad",
+      "Multan",
+      "Bahawalpur",
+      "Lahore"
+    ],
+    "crop": {
+      "title": "What are you growing?",
+      "hint": "Pick one or more crops",
+      "sowingLabel": "When did you sow?",
+      "sowing": {
+        "1w": "1 week ago",
+        "2w": "2 weeks ago",
+        "1m": "1 month ago",
+        "2m": "2 months ago"
+      }
+    },
+    "crops": {
+      "wheat": "Wheat",
+      "rice": "Rice",
+      "sugarcane": "Sugarcane",
+      "cotton": "Cotton"
+    },
+    "land": {
+      "title": "How much land?",
+      "acresUnit": "acres",
+      "kanalLine": "= {n} kanal",
+      "soilLabel": "What is the soil like?",
+      "soils": {
+        "sandy": "Sandy",
+        "loam": "Loam",
+        "clay": "Clay"
+      },
+      "less": "Less",
+      "more": "More"
+    },
+    "turn": {
+      "title": "When is your canal turn?",
+      "hint": "Hold the mic and say it in your own words",
+      "example": "e.g. “Tuesday night at 2:30, for an hour and a half”",
+      "fallback": "My turn is Tuesday night at 2:30, for one and a half hours",
+      "heard": "You said",
+      "cardTitle": "Your turn",
+      "fixHint": "If anything is wrong, fix it below",
+      "dayLabel": "Day",
+      "timeLabel": "Time",
+      "durationLabel": "How long",
+      "periods": {
+        "night": "Night",
+        "morning": "Morning",
+        "evening": "Evening"
+      },
+      "summary": "{day} {period}, {time} · {min} min",
+      "durationValue": "{n} min"
+    },
+    "days": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "pump": {
+      "title": "What runs your tubewell?",
+      "pumps": {
+        "diesel": "Diesel",
+        "electric": "Grid power",
+        "solar": "Solar",
+        "none": "No tubewell"
+      },
+      "waterLabel": "Tubewell water",
+      "water": {
+        "sweet": "Sweet",
+        "salty": "Salty"
+      }
+    },
+    "phone": {
+      "title": "Your phone number",
+      "hint": "Your voice alert arrives on this number before every turn. No password.",
+      "phoneLabel": "Mobile number",
+      "sendCode": "Send code",
+      "codeLabel": "6-digit code",
+      "codeSent": "Code sent to {phone}",
+      "demoCode": "Demo code: {code}",
+      "wrongCode": "That code isn't right. Try again.",
+      "changeNumber": "Change number",
+      "verify": "Verify"
+    },
+    "done": {
+      "title": "Your farm is ready!",
+      "body": "You'll get advice 12 hours before every canal turn.",
+      "goToday": "See today's decision"
+    },
+    "banner": {
+      "title": "Add your farm",
+      "body": "2 minutes, mostly by voice — you're seeing a sample now",
+      "cta": "Start"
+    }
+  },
+  "plan": {
+    "live": "Live · decided by agents",
+    "testMode": "test mode",
+    "loading": "Agents are working it out…",
+    "error": "Couldn't connect · sample — tap to retry",
+    "sample": "Sample data",
+    "offline": "Offline · last plan — tap to retry"
+  }
+}

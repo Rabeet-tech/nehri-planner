@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="ur" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Onboarding (Urdu) — Nehri Planner</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0B6E99',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0F2FE',
+        'on-primary-container': '#064461',
+        'secondary': '#0F766E',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDF3EF',
+        'on-secondary-container': '#0B4F4A',
+        'wheat': '#C8A13A',
+        'skip': '#1565C0',
+        'on-skip': '#FFFFFF',
+        'skip-container': '#E3F0FB',
+        'on-skip-container': '#0D47A1',
+        'run': '#B45309',
+        'on-run': '#FFFFFF',
+        'run-container': '#FDF0DC',
+        'on-run-container': '#78350F',
+        'turn': '#0F766E',
+        'on-turn': '#FFFFFF',
+        'turn-container': '#DDF3EF',
+        'on-turn-container': '#0B4F4A',
+        'alert': '#B91C1C',
+        'on-alert': '#FFFFFF',
+        'alert-container': '#FDE7E7',
+        'on-alert-container': '#7F1D1D',
+        'surface': '#FBF7EE',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F4EFE2',
+        'surface-container': '#ECE5D4',
+        'on-surface': '#1F2421',
+        'on-surface-variant': '#4A524D',
+        'outline': '#8C8577',
+        'outline-variant': '#E2DAC8',
+      },
+      borderRadius: {
+        'DEFAULT': '20px',
+        'md': '20px',
+        'lg': '20px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+        'en': ['"Inter"', 'sans-serif'],
+        'num': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '68px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '60px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '60px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '46px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '38px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '32px', fontWeight: '400' }],
+        'en-headline': ['28px', { lineHeight: '34px', fontWeight: '700' }],
+        'en-title': ['22px', { lineHeight: '28px', fontWeight: '700' }],
+        'en-body': ['18px', { lineHeight: '26px', fontWeight: '500' }],
+        'en-caption': ['15px', { lineHeight: '22px', fontWeight: '500' }],
+        'num-lg': ['32px', { lineHeight: '38px', fontWeight: '700' }],
+        'num-md': ['18px', { lineHeight: '24px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'tank-level': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tank-level': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tank-level': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&amp;family=Inter:wght@500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .apple-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF6EC 100%);
+      border: 1px solid rgba(226, 218, 200, 0.75);
+      box-shadow: 0 10px 26px rgba(112, 96, 68, 0.095), 0 2px 6px rgba(112, 96, 68, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .apple-soft {
+      background: #EFE9DA;
+      border: 1px solid rgba(210, 200, 180, 0.55);
+      box-shadow: inset 0 2px 5px rgba(112, 96, 68, 0.11), 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .tactile-primary {
+      background: linear-gradient(180deg, #0E7FAF 0%, #095E84 100%);
+      box-shadow: 0 7px 18px rgba(11, 110, 153, 0.28), 0 2px 4px rgba(112, 96, 68, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1.5px 0 rgba(0, 0, 0, 0.14);
+    }
+    .tactile-tile {
+      box-shadow: 0 4px 10px rgba(112, 96, 68, 0.12), 0 1px 2px rgba(112, 96, 68, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .tactile-keycap {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F2ECE0 100%);
+      border: 1px solid rgba(226, 218, 200, 0.85);
+      box-shadow: 0 3px 8px rgba(112, 96, 68, 0.11), 0 1px 2px rgba(112, 96, 68, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .icon-well {
+      box-shadow: 0 3px 8px rgba(112, 96, 68, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .icon-depth {
+      filter: drop-shadow(0 1px 1.5px rgba(112, 96, 68, 0.22));
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased overflow-x-hidden">
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between px-page-margin py-gutter-lg gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Calm Header with EN / اردو Rocker Switch -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-10 h-10 rounded-full bg-primary-container text-primary icon-well inline-flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.5C12 2.5 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.5-6-11.5z"></path>
+          </svg>
+        </span>
+        <span class="font-display text-title-lg text-on-surface">نہری پلانر</span>
+      </div>
+      <div dir="ltr" class="apple-soft rounded-full p-1 inline-flex items-center gap-1 shrink-0" aria-label="Language switch">
+        <span class="px-2.5 py-0.5 rounded-full font-en text-en-caption text-on-surface-variant">EN</span>
+        <span class="px-2.5 py-0.5 rounded-full tactile-keycap font-body text-body-md font-bold text-on-surface">اردو</span>
+      </div>
+    </header>
+
+    <!-- Main Setup Flow -->
+    <main class="flex-1 flex flex-col gap-gutter-lg">
+
+      <!-- Phone Number -->
+      <section class="apple-card rounded p-gutter-lg flex flex-col gap-gutter-md">
+        <h1 class="font-display text-title-lg text-on-surface">آپ کا فون نمبر</h1>
+        <div dir="ltr" class="apple-soft rounded px-gutter-md py-gutter-sm flex items-center justify-between min-h-14">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-num text-en-body font-bold text-on-surface-variant">+92</span>
+            <input type="tel" value="300 4128950" aria-label="فون نمبر" class="bg-transparent border-0 p-0 font-num text-en-body font-bold text-on-surface focus:ring-0 w-40 tabular-nums">
+          </div>
+          <span class="font-body text-body-md text-turn">تصدیق شدہ</span>
+        </div>
+      </section>
+
+      <!-- Crop Picture Tiles -->
+      <section class="apple-card rounded p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-display text-title-lg text-on-surface">آپ کی فصل</h2>
+        <div class="grid grid-cols-4 gap-gutter-sm">
+          <button type="button" class="rounded bg-primary-container text-on-primary-container tactile-tile p-gutter-sm flex flex-col items-center justify-center gap-gutter-sm min-h-24 ring-2 ring-primary">
+            <!-- Wheat Icon -->
+            <svg class="w-7 h-7 text-wheat icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21V7"></path><path d="M12 7c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"></path><path d="M12 7c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"></path><path d="M12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"></path><path d="M12 12c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"></path><path d="M12 17c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4z"></path><path d="M12 17c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z"></path>
+            </svg>
+            <span class="font-body text-body-md font-bold">گندم</span>
+          </button>
+          <button type="button" class="rounded apple-soft text-on-surface p-gutter-sm flex flex-col items-center justify-center gap-gutter-sm min-h-24">
+            <!-- Rice Icon -->
+            <svg class="w-7 h-7 text-on-surface-variant icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21V9"></path><path d="M12 9c0-3 3-5 6-5"></path><path d="M12 13c-3 0-5-2-5-5"></path><path d="M15 6l2 2"></path><path d="M17 9l2 2"></path><path d="M9 10L7 12"></path>
+            </svg>
+            <span class="font-body text-body-md">دھان</span>
+          </button>
+          <button type="button" class="rounded apple-soft text-on-surface p-gutter-sm flex flex-col items-center justify-center gap-gutter-sm min-h-24">
+            <!-- Sugarcane Icon -->
+            <svg class="w-7 h-7 text-on-surface-variant icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 21V4"></path><path d="M14 21V6"></path><path d="M8 9h8"></path><path d="M8 15h8"></path><path d="M14 6l4-2"></path>
+            </svg>
+            <span class="font-body text-body-md">گنا</span>
+          </button>
+          <button type="button" class="rounded apple-soft text-on-surface p-gutter-sm flex flex-col items-center justify-center gap-gutter-sm min-h-24">
+            <!-- Cotton Icon -->
+            <svg class="w-7 h-7 text-on-surface-variant icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21v-5"></path><circle cx="12" cy="9" r="3"></circle><circle cx="8.5" cy="12" r="2.5"></circle><circle cx="15.5" cy="12" r="2.5"></circle>
+            </svg>
+            <span class="font-body text-body-md">کپاس</span>
+          </button>
+        </div>
+
+        <!-- Field Size Stepper (Acres) -->
+        <div class="flex items-center justify-between pt-gutter-sm">
+          <span class="font-body text-body-lg text-on-surface">کھیت کا رقبہ</span>
+          <div class="flex items-center gap-gutter-md">
+            <button type="button" aria-label="کم کریں" class="w-11 h-11 rounded-full apple-soft icon-well text-on-surface font-num text-en-title font-bold inline-flex items-center justify-center">−</button>
+            <span class="font-body text-body-lg font-bold text-on-surface"><bdi class="font-num tabular-nums">12</bdi> ایکڑ</span>
+            <button type="button" aria-label="بڑھائیں" class="w-11 h-11 rounded-full apple-soft icon-well text-on-surface font-num text-en-title font-bold inline-flex items-center justify-center">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pump Type Tiles -->
+      <section class="apple-card rounded p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-display text-title-lg text-on-surface">ٹیوب ویل کی قسم</h2>
+        <div class="grid grid-cols-4 gap-gutter-sm">
+          <button type="button" class="rounded bg-run-container text-on-run-container tactile-tile p-gutter-sm flex flex-col items-center justify-center gap-gutter-sm min-h-20 ring-2 ring-run">
+            <svg class="w-6 h-6 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="8" width="12" height="10" rx="2"></rect><path d="M16 13h3a2 2 0 0 1 2 2v3"></path><path d="M8 8V5h4v3"></path>
+            </svg>
+            <span class="font-body text-body-md font-bold">ڈیزل</span>
+          </button>
+          <button type="button" class="rounded apple-soft text-on-surface p-gutter-sm flex flex-col items-center justify-center gap-gutter-sm min-h-20">
+            <svg class="w-6 h-6 text-on-surface-variant icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path>
+            </svg>
+            <span class="font-body text-body-md">بجلی</span>
+          </button>
+          <button type="button" class="rounded apple-soft text-on-surface p-gutter-sm flex flex-col items-center justify-center gap-gutter-sm min-h-20">
+            <svg class="w-6 h-6 text-on-surface-variant icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M4.9 4.9l1.4 1.4"></path><path d="M17.7 17.7l1.4 1.4"></path><path d="M2 12h2"></path><path d="M20 12h2"></path>
+            </svg>
+            <span class="font-body text-body-md">سولر</span>
+          </button>
+          <button type="button" class="rounded apple-soft text-on-surface p-gutter-sm flex flex-col items-center justify-center gap-gutter-sm min-h-20">
+            <svg class="w-6 h-6 text-on-surface-variant icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle><path d="M5.6 5.6l12.8 12.8"></path>
+            </svg>
+            <span class="font-body text-body-md">نہیں ہے</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Say Your Canal Turn + Confirmation -->
+      <section class="apple-card rounded p-gutter-lg flex flex-col gap-gutter-md">
+        <button type="button" class="w-full min-h-14 rounded apple-soft tactile-tile text-primary px-gutter-md flex items-center justify-center gap-gutter-sm">
+          <svg class="w-6 h-6 shrink-0 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="11" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v4"></path><path d="M8 21h8"></path>
+          </svg>
+          <span class="font-body text-body-lg font-bold">اپنی نہری واری بول کر بتائیں</span>
+        </button>
+
+        <div class="rounded bg-turn-container text-on-turn-container tactile-tile p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <svg class="w-6 h-6 shrink-0 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path>
+            </svg>
+            <div class="flex flex-col">
+              <span class="font-body text-body-lg font-bold">منگل رات <bdi class="font-num tabular-nums">2:30</bdi> بجے</span>
+              <span class="font-body text-body-md">دورانیہ: <bdi class="font-num tabular-nums">90</bdi> منٹ</span>
+            </div>
+          </div>
+          <svg class="w-6 h-6 shrink-0 icon-depth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5"></path>
+          </svg>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Single Primary Button -->
+    <footer>
+      <button type="button" class="w-full min-h-14 rounded bg-primary text-on-primary tactile-primary font-body text-body-lg font-bold flex items-center justify-center">
+        سیٹ اپ مکمل کریں
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>
