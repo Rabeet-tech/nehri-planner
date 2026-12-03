@@ -32,6 +32,15 @@ _SOIL_MIN_MM = {
     "clay": 30.0,
 }
 
+# Urdu crop names for natural farmer-facing reasons.
+_CROP_UR = {
+    "wheat": "گندم",
+    "rice": "دھان",
+    "sugarcane": "گنے",
+    "cotton": "کپاس",
+    "maize": "مکئی",
+}
+
 
 def calculate_water_balance(
     crop: str,
@@ -97,6 +106,8 @@ def calculate_water_balance(
     soil_water_at_turn = round(water, 1)
     expected_rain_mm = round(expected_rain_mm, 1)
 
+    crop_ur = _CROP_UR.get(crop_key, "فصل")
+
     if soil_water_at_turn < safe_min_mm:
         deficit_mm = round(safe_min_mm - soil_water_at_turn, 1)
         # Rough tubewell hours estimate (placeholder: ~10 mm per hour, min 1.5 h).
@@ -104,31 +115,43 @@ def calculate_water_balance(
         needs_water = True
         suggested_action = "water_tonight"
         if is_critical:
-            reason = (
-                f"{crop_key.capitalize()} is in a critical stage ({stage_key}) and soil water "
-                f"will drop to {soil_water_at_turn} mm (safe min {safe_min_mm} mm) before the canal turn."
+            reason_en = (
+                f"Your {crop_key} crop is in a critical growth stage and soil moisture "
+                "will run low before your canal turn, so light watering is needed."
+            )
+            reason_ur = (
+                f"آپ کی {crop_ur} کی فصل اس وقت نازک مرحلے میں ہے اور نہری واری سے پہلے زمین میں وتر کم ہو جائے گا، "
+                "اس لیے ہلکا پانی لگانا ضروری ہے۔"
             )
         else:
-            reason = (
-                f"Soil water will drop to {soil_water_at_turn} mm (below {safe_min_mm} mm) "
-                f"before the canal turn in {horizon} day(s)."
+            reason_en = (
+                f"Soil moisture will run low before your canal turn in {horizon} day(s), "
+                f"so your {crop_key} field needs water tonight."
+            )
+            reason_ur = (
+                f"{horizon} دن بعد آنے والی نہری واری سے پہلے کھیت میں وتر کم ہو جائے گا، "
+                f"اس لیے آج رات {crop_ur} کی فصل کو پانی لگانا بہتر ہے۔"
             )
     elif expected_rain_mm >= 10.0:
         needs_water = False
         recommended_hours = 0.0
         suggested_action = "skip"
-        reason = (
-            f"Expected rain (~{expected_rain_mm} mm) keeps soil water at {soil_water_at_turn} mm "
-            f"above the {safe_min_mm} mm safe minimum."
+        reason_en = (
+            f"About {expected_rain_mm:g} mm of rain is expected before your canal turn, "
+            "keeping enough moisture in the soil."
+        )
+        reason_ur = (
+            f"آپ کی نہری واری سے پہلے تقریباً {expected_rain_mm:g} ملی میٹر بارش متوقع ہے، "
+            "جس سے کھیت میں وتر برقرار رہے گا۔"
         )
     else:
         needs_water = False
         recommended_hours = 0.0
         suggested_action = "wait_for_canal_turn"
-        reason = (
-            f"Soil water stays at {soil_water_at_turn} mm (above {safe_min_mm} mm) "
-            f"until the canal turn in {horizon} day(s)."
+        reason_en = (
+            f"Your field has enough soil moisture to last until your canal turn in {horizon} day(s)."
         )
+        reason_ur = f"{horizon} دن بعد آپ کی نہری واری آنے تک کھیت میں وتر کافی ہے۔"
 
     return {
         "crop": crop_key,
@@ -143,7 +166,8 @@ def calculate_water_balance(
         "needs_water_before_turn": needs_water,
         "recommended_hours": recommended_hours,
         "suggested_action": suggested_action,
-        "reason": reason,
+        "reason": reason_en,
+        "reasons": {"ur": reason_ur, "en": reason_en},
         "model_source": "placeholder_v1",
     }
 

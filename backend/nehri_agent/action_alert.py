@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import io
 import json
@@ -6,6 +7,7 @@ import time
 import wave
 from pathlib import Path
 
+from google import genai
 from google.adk.agents import Agent
 from google.adk.runners import InMemoryRunner
 from google.genai import types
@@ -31,17 +33,7 @@ def calculate_pump_saving(
     recommended_hours: float = 0.0,
     typical_run_hours: float = 3.0,
 ) -> dict:
-    """Calculate rupees, fuel/electricity, and groundwater saved by pump type.
-
-    Args:
-        verdict: One of 'water tonight', 'skip', or 'wait for canal turn'.
-        pump_type: 'diesel', 'electric' (or 'grid'), or 'solar'.
-        recommended_hours: Hours to run tubewell when verdict is 'water tonight'.
-        typical_run_hours: Standard tubewell run length (default 3.0 hours).
-
-    Returns:
-        Dictionary with pkr, litres, kwh, water_litres, and estimated_run_cost_pkr.
-    """
+    """Calculate rupees, fuel/electricity, and groundwater saved by pump type."""
     kind = pump_type.strip().lower()
     if kind == "grid":
         kind = "electric"
@@ -55,7 +47,7 @@ def calculate_pump_saving(
         hours_to_run = float(recommended_hours or typical_run_hours)
         hours_saved = max(0.0, float(typical_run_hours) - hours_to_run)
 
-    # Punjab farm defaults (matching PROJECT_CONTEXT.md & Part 7 example: 3h diesel = PKR 4,500)
+    # Matches frontend lib/pump.ts: 3 h * 5 L/h * Rs 300 = Rs 4,500 / 15 L diesel.
     litres_per_hr = 5.0
     diesel_pkr_per_litre = 300.0
     kwh_per_hr = 15.0
@@ -95,10 +87,15 @@ def calculate_pump_saving(
 
 def _fallback_bilingual_messages(
     verdict: str,
-    reason: str,
+    reason_en: str,
     saving: dict,
+    reason_ur: str | None = None,
 ) -> dict[str, str]:
-    """Build respectful Urdu + clear English alert strings with pump-aware savings."""
+    """Build natural farmer-Urdu + English alerts.
+
+    Rule from frontend lib/api.ts: first sentence MUST be a clean headline with no
+    decimal dots, ending in '۔' (Urdu) or '.' (English), followed by the reason & saving.
+    """
     pump = saving["pump_type"]
     pkr = f"{saving['pkr']:,}"
     litres = f"{saving['litres']:g}"
@@ -108,11 +105,11 @@ def _fallback_bilingual_messages(
     run_cost = f"{saving['estimated_run_cost_pkr']:,}"
 
     if pump == "diesel":
-        save_en = f"saving you PKR {pkr} ({litres} litres of diesel)"
-        save_ur = f"جس سے آپ کے {pkr} روپے ({litres} لیٹر ڈیزل) بچیں گے"
+        save_en = f"saving you Rs {pkr} and {litres} L of diesel"
+        save_ur = f"جس سے آپ کے {pkr} روپے اور {litres} لیٹر ڈیزل کی بچت ہوگی"
     elif pump == "electric":
-        save_en = f"saving you PKR {pkr} ({kwh} electricity units)"
-        save_ur = f"جس سے آپ کے {pkr} روپے ({kwh} بجلی کے یونٹ) بچیں گے"
+        save_en = f"saving you Rs {pkr} and {kwh} electricity units"
+        save_ur = f"جس سے آپ کے {pkr} روپے اور {kwh} بجلی کے یونٹ بچیں گے"
     else:
         save_en = f"saving {water_l} litres of groundwater"
         save_ur = f"جس سے زیرِ زمین {water_l} لیٹر پانی کی بچت ہوگی"
@@ -124,109 +121,193 @@ def _fallback_bilingual_messages(
         }
     if verdict == "wait for canal turn":
         return {
-            "en": f"Do not run your tubewell tonight. Soil moisture is enough until your canal turn, {save_en}.",
-            "ur": f"آج رات ٹیوب ویل نہ چلائیں۔ آپ کی نہری واری تک کھیت میں وتر کافی ہے، {save_ur}۔",
+            "en": f"No tubewell run is needed tonight. Soil moisture is enough until your canal turn, {save_en}.",
+            "ur": f"آج پانی لگانے کی ضرورت نہیں ہے۔ آپ کی نہری واری تک کھیت میں وتر کافی ہے، {save_ur}۔",
         }
 
-    # verdict == "water tonight"
+    # verdict == "water tonight" — headline first (no decimal dot in sentence 1!)
+    ur_why = reason_ur or "نہری واری سے پہلے زمین میں وتر کم ہو جائے گا۔"
     if saving["pkr"] > 0:
         return {
             "en": (
-                f"Run your tubewell for {hours} hours tonight. {reason} "
-                f"Running {hours} hours instead of a full run still saves PKR {pkr}."
+                f"Run your tubewell tonight. Water for {hours} hours — {reason_en} "
+                f"A shorter run still saves Rs {pkr}."
             ),
             "ur": (
-                f"آج رات ٹیوب ویل {hours} گھنٹے چلائیں۔ نہری واری سے پہلے فصل کو پانی لگانا ضروری ہے، "
+                f"آج رات فصل کو پانی لگائیں۔ ٹیوب ویل {hours} گھنٹے چلائیں — {ur_why} "
                 f"مختصر آبپاشی سے پھر بھی آپ کے {pkr} روپے بچیں گے۔"
             ),
         }
-    cost_note_en = f" (estimated cost: PKR {run_cost})" if saving["estimated_run_cost_pkr"] > 0 else ""
-    cost_note_ur = f" (تخمینی خرچ {run_cost} روپے)" if saving["estimated_run_cost_pkr"] > 0 else ""
+    cost_en = f" Estimated fuel cost is Rs {run_cost}." if saving["estimated_run_cost_pkr"] > 0 else ""
+    cost_ur = f" تخمینی خرچ {run_cost} روپے ہے۔" if saving["estimated_run_cost_pkr"] > 0 else ""
     return {
-        "en": f"Run your tubewell for {hours} hours tonight. {reason}{cost_note_en}",
-        "ur": f"آج رات ٹیوب ویل {hours} گھنٹے چلائیں۔ نہری واری سے پہلے فصل کو پانی لگانا ضروری ہے{cost_note_ur}۔",
+        "en": f"Run your tubewell tonight. Water for {hours} hours — {reason_en}{cost_en}",
+        "ur": f"آج رات فصل کو پانی لگائیں۔ ٹیوب ویل {hours} گھنٹے چلائیں — {ur_why}{cost_ur}",
     }
 
 
-def _write_silent_wav(path: Path, duration_sec: float = 1.0, sample_rate: int = 16000) -> None:
-    """Create a tiny valid WAV placeholder when Cloud TTS billing is unavailable offline."""
+def _pcm_to_wav_bytes(pcm_bytes: bytes, sample_rate: int = 24000) -> bytes:
+    """Wrap raw 16-bit mono PCM bytes from Gemini TTS in a standard WAV header."""
+    if pcm_bytes[:4] == b"RIFF":
+        return pcm_bytes
     buf = io.BytesIO()
-    num_samples = int(duration_sec * sample_rate)
     with wave.open(buf, "wb") as wav_file:
         wav_file.setnchannels(1)
         wav_file.setsampwidth(2)
         wav_file.setframerate(sample_rate)
-        wav_file.writeframes(b"\x00\x00" * num_samples)
-    path.write_bytes(buf.getvalue())
+        wav_file.writeframes(pcm_bytes)
+    return buf.getvalue()
 
 
-def synthesize_voice(text: str, language: str = "ur") -> dict:
-    """Convert alert text to speech with Google Cloud Text-to-Speech and cache on disk.
+def _write_silent_wav(path: Path, duration_sec: float = 1.0, sample_rate: int = 16000) -> None:
+    """Create a tiny valid WAV placeholder when running in mock mode."""
+    num_samples = int(duration_sec * sample_rate)
+    path.write_bytes(_pcm_to_wav_bytes(b"\x00\x00" * num_samples, sample_rate=sample_rate))
 
-    Args:
-        text: Spoken alert text in Urdu or English.
-        language: 'ur' (default) or 'en'.
 
-    Returns:
-        Dictionary with filename, cached flag, voice_name, and audio_source.
-    """
-    lang_key = "en" if language.strip().lower().startswith("en") else "ur"
+def _try_gemini_tts(text: str, lang_key: str, digest: str) -> dict | None:
+    """Try Eshal's Gemini TTS setup (Cruz friendly voice) via Vertex AI."""
+    project = os.environ.get("GOOGLE_CLOUD_PROJECT", "nehri-planner")
+    preferred_model = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
+    models_to_try = [preferred_model]
+    if "gemini-3.8-flash-tts" not in models_to_try:
+        models_to_try.insert(0, "gemini-3.8-flash-tts")
+
+    preferred_voice = os.environ.get("GEMINI_TTS_VOICE", "Cruz")
+    voices_to_try = [preferred_voice, "Aoede"] if preferred_voice != "Aoede" else ["Aoede"]
+    locations = [os.environ.get("GEMINI_TTS_LOCATION", "us-central1"), "global"]
+
+    style_prefix = (
+        "Read this warmly and clearly in natural Pakistani Urdu for a farmer: "
+        if lang_key == "ur"
+        else "Read this warmly and clearly for a farmer: "
+    )
+
+    for loc in dict.fromkeys(locations):
+        try:
+            client = genai.Client(vertexai=True, project=project, location=loc)
+        except Exception:
+            continue
+        for model_id in models_to_try:
+            for voice_name in voices_to_try:
+                try:
+                    resp = client.models.generate_content(
+                        model=model_id,
+                        contents=f"{style_prefix}{text}",
+                        config=types.GenerateContentConfig(
+                            response_modalities=["AUDIO"],
+                            speech_config=types.SpeechConfig(
+                                voice_config=types.VoiceConfig(
+                                    prebuilt_voice_config=types.PrebuiltVoiceConfig(
+                                        voice_name=voice_name
+                                    )
+                                )
+                            ),
+                        ),
+                    )
+                    for part in resp.parts or []:
+                        inline = getattr(part, "inline_data", None)
+                        if inline and inline.data:
+                            raw = inline.data
+                            if isinstance(raw, str):
+                                raw = base64.b64decode(raw)
+                            mime = (inline.mime_type or "").lower()
+                            if "mpeg" in mime or "mp3" in mime:
+                                fname = f"{digest}.mp3"
+                                (AUDIO_DIR / fname).write_bytes(raw)
+                            else:
+                                fname = f"{digest}.wav"
+                                (AUDIO_DIR / fname).write_bytes(_pcm_to_wav_bytes(raw, 24000))
+                            return {
+                                "filename": fname,
+                                "cached": False,
+                                "voice": voice_name,
+                                "audio_source": f"gemini_tts ({model_id}/{voice_name})",
+                            }
+                except Exception:
+                    continue
+    return None
+
+
+def _try_cloud_tts_mp3(text: str, lang_key: str, digest: str) -> dict | None:
+    """Fallback to Google Cloud Text-to-Speech producing a standard MP3."""
+    from google.cloud import texttospeech
+
     if lang_key == "ur":
         language_code = os.environ.get("TTS_LANG_UR", "ur-IN")
-        voice_name = os.environ.get("TTS_VOICE_UR", "ur-IN-Standard-A")
+        voices = [os.environ.get("TTS_VOICE_UR", "ur-IN-Wavenet-A"), "ur-IN-Standard-A"]
     else:
         language_code = os.environ.get("TTS_LANG_EN", "en-US")
-        voice_name = os.environ.get("TTS_VOICE_EN", "en-US-Standard-C")
+        voices = [os.environ.get("TTS_VOICE_EN", "en-US-Wavenet-C"), "en-US-Standard-C"]
 
-    digest = hashlib.sha256(f"{lang_key}:{voice_name}:{text}".encode("utf-8")).hexdigest()[:20]
-    mp3_name = f"{digest}.mp3"
-    mp3_path = AUDIO_DIR / mp3_name
-
-    # Never synthesize the same audio twice (Part 7 & Section 8 cost rule).
-    if mp3_path.exists() and mp3_path.stat().st_size > 0:
-        return {
-            "filename": mp3_name,
-            "cached": True,
-            "voice": voice_name,
-            "audio_source": "google_cloud_tts",
-        }
-
-    tts_enabled = (
-        not is_mock_ai()
-        and os.environ.get("TTS_ENABLED", "true").strip().lower() in {"1", "true", "yes"}
+    client = texttospeech.TextToSpeechClient()
+    synthesis_input = texttospeech.SynthesisInput(text=text)
+    audio_config = texttospeech.AudioConfig(
+        audio_encoding=texttospeech.AudioEncoding.MP3,
+        speaking_rate=0.95,
     )
-    if tts_enabled:
+    for voice_name in dict.fromkeys(voices):
         try:
-            from google.cloud import texttospeech
-
-            client = texttospeech.TextToSpeechClient()
-            synthesis_input = texttospeech.SynthesisInput(text=text)
             voice = texttospeech.VoiceSelectionParams(
                 language_code=language_code,
                 name=voice_name,
-            )
-            audio_config = texttospeech.AudioConfig(
-                audio_encoding=texttospeech.AudioEncoding.MP3,
-                speaking_rate=0.95,
             )
             response = client.synthesize_speech(
                 input=synthesis_input,
                 voice=voice,
                 audio_config=audio_config,
             )
-            mp3_path.write_bytes(response.audio_content)
+            mp3_name = f"{digest}.mp3"
+            (AUDIO_DIR / mp3_name).write_bytes(response.audio_content)
             return {
                 "filename": mp3_name,
                 "cached": False,
                 "voice": voice_name,
-                "audio_source": "google_cloud_tts",
+                "audio_source": f"google_cloud_tts ({voice_name})",
             }
-        except Exception as exc:
-            fallback_reason = type(exc).__name__
+        except Exception:
+            continue
+    return None
+
+
+def synthesize_voice(text: str, language: str = "ur") -> dict:
+    """Convert alert text to speech (cached on disk so nothing is synthesized twice)."""
+    lang_key = "en" if language.strip().lower().startswith("en") else "ur"
+    voice_tag = os.environ.get("GEMINI_TTS_VOICE", "Cruz")
+    digest = hashlib.sha256(f"{lang_key}:{voice_tag}:{text}".encode("utf-8")).hexdigest()[:20]
+
+    # Return cached real audio (.mp3 or .wav) immediately if already generated.
+    for ext in (".mp3", ".wav"):
+        cached_path = AUDIO_DIR / f"{digest}{ext}"
+        if cached_path.exists() and cached_path.stat().st_size > 0:
+            return {
+                "filename": cached_path.name,
+                "cached": True,
+                "voice": voice_tag,
+                "audio_source": "cached_tts",
+            }
+
+    tts_enabled = (
+        not is_mock_ai()
+        and os.environ.get("TTS_ENABLED", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    if tts_enabled:
+        # 1. Try Cloud TTS MP3 first if TTS_PROVIDER=cloud_tts, else try Eshal's Gemini TTS first then Cloud TTS MP3.
+        prefer_cloud_mp3 = os.environ.get("TTS_PROVIDER", "auto").strip().lower() == "cloud_tts"
+        if prefer_cloud_mp3:
+            res = _try_cloud_tts_mp3(text, lang_key, digest) or _try_gemini_tts(
+                text, lang_key, digest
+            )
+        else:
+            res = _try_gemini_tts(text, lang_key, digest) or _try_cloud_tts_mp3(
+                text, lang_key, digest
+            )
+        if res is not None:
+            return res
+        fallback_reason = "tts_unavailable"
     else:
         fallback_reason = "USE_MOCK_AI=TRUE" if is_mock_ai() else "TTS_ENABLED=false"
 
-    # Separate filename so real Cloud TTS replaces it automatically once billing opens.
     placeholder_name = f"placeholder_{digest}.wav"
     placeholder_path = AUDIO_DIR / placeholder_name
     cached_placeholder = placeholder_path.exists()
@@ -236,7 +317,7 @@ def synthesize_voice(text: str, language: str = "ur") -> dict:
     return {
         "filename": placeholder_name,
         "cached": cached_placeholder,
-        "voice": voice_name,
+        "voice": voice_tag,
         "audio_source": f"placeholder_wav ({fallback_reason})",
     }
 
@@ -250,10 +331,12 @@ action_alert_agent = Agent(
     description="Turns an irrigation verdict into a short Urdu & English farmer alert with pump savings and voice audio.",
     instruction=(
         "You are the Action & Alert specialist for Nehri Planner. "
-        "Given the irrigation verdict, reason, crop, and pump saving numbers, write a short, warm, "
-        "plain-spoken alert in BOTH Urdu ('ur', respectful آپ, Western digits, روپے for money) "
-        "and English ('en', PKR for money) in a single JSON object: {\"ur\": \"...\", \"en\": \"...\"}. "
-        "Keep each alert to 1-2 short sentences with one action, one plain reason, and one saving number. "
+        "Given the irrigation verdict, reason, crop, and pump saving numbers, write a short, natural "
+        "farmer alert in BOTH Urdu ('ur', respectful آپ, Western digits, روپے for money) "
+        "and English ('en', Rs for money) in a single JSON object: {\"ur\": \"...\", \"en\": \"...\"}. "
+        "IMPORTANT FORMAT RULE: Sentence 1 MUST be a short headline with NO numbers or decimal dots, "
+        "ending in '۔' (for Urdu) or '.' (for English). Sentence 2 gives the plain reason and exact saving "
+        "(keep exact numbers, e.g. 4,500 روپے / Rs 4,500 and 15 لیٹر ڈیزل / 15 L diesel). "
         "Never include model probabilities or advise skipping a canal turn."
     ),
     tools=[calculate_pump_saving, synthesize_voice],
@@ -285,6 +368,7 @@ async def build_action_alert(
     pump_type: str = "diesel",
     recommended_hours: float = 0.0,
     language: str = "ur",
+    reason_ur: str | None = None,
 ) -> dict:
     """Compute pump savings, generate {ur, en} alert messages, and synthesize audio."""
     t0 = time.perf_counter()
@@ -293,13 +377,19 @@ async def build_action_alert(
         pump_type=pump_type,
         recommended_hours=recommended_hours,
     )
-    messages = _fallback_bilingual_messages(verdict=verdict, reason=reason, saving=saving)
+    messages = _fallback_bilingual_messages(
+        verdict=verdict,
+        reason_en=reason,
+        saving=saving,
+        reason_ur=reason_ur,
+    )
 
     if not is_mock_ai():
         prompt = (
             f"Verdict: {verdict}\n"
             f"Crop: {crop}\n"
-            f"Reason: {reason}\n"
+            f"Reason (EN): {reason}\n"
+            f"Reason (UR): {reason_ur or ''}\n"
             f"Pump saving details: {json.dumps(saving)}\n"
             'Return ONLY JSON: {"ur": "...", "en": "..."}'
         )
@@ -337,7 +427,7 @@ async def build_action_alert(
         "trace_entry": {
             "agent": "action_alert_agent",
             "summary": f"Built {lang_key.upper()} alert + {saving['pump_type']} saving + TTS audio",
-            "finding": f"Saved PKR {saving['pkr']:,}; audio={tts_result['audio_source']}",
+            "finding": f"Saved Rs {saving['pkr']:,}; audio={tts_result['audio_source']}",
             "ms": elapsed_ms,
         },
     }

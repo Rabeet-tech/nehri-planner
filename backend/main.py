@@ -6,7 +6,8 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from google.adk.cli.fast_api import get_fast_api_app
 from pydantic import BaseModel, Field
 
@@ -32,20 +33,100 @@ app: FastAPI = get_fast_api_app(
 # Daily plan cache so identical farmer inputs are never generated twice.
 _PLAN_CACHE: dict[str, dict] = {}
 
+# Plain, spoken-friendly bilingual errors (no error codes, always offers one clear fix).
+BILINGUAL_ERRORS: dict[str, dict[str, str]] = {
+    "validation": {
+        "ur": "براہِ کرم کھیت اور نہری واری کی درست معلومات درج کر کے دوبارہ کوشش کریں۔",
+        "en": "Please check your farm and canal turn details and try again.",
+    },
+    "audio_not_found": {
+        "ur": "آواز کا پیغام نہیں ملا۔ براہِ کرم نیا پلان بنا کر دوبارہ سنیں۔",
+        "en": "That voice note was not found. Please generate a fresh plan to play it.",
+    },
+    "invalid_audio_name": {
+        "ur": "آواز کی فائل کا نام درست نہیں ہے۔ براہِ کرم ایپ کے اسپیکر بٹن سے دوبارہ چلائیں۔",
+        "en": "That audio link is invalid. Please tap the speaker button in the app again.",
+    },
+    "server": {
+        "ur": "اس وقت موسم یا پلان حاصل کرنے میں دشواری ہے، براہِ کرم ایک منٹ بعد دوبارہ کوشش کریں۔",
+        "en": "We could not load your plan right now. Please wait a moment and try again.",
+    },
+}
+
+
+def _normalize_lang(lang: str | None) -> str:
+    if lang and lang.strip().lower().startswith("en"):
+        return "en"
+    return "ur"
+
+
+def _lang_dir(lang_key: str) -> str:
+    return "ltr" if lang_key == "en" else "rtl"
+
+
+async def _detect_request_lang(request: Request) -> str:
+    """Detect language ('ur' default, 'en' supported) from ?lang=, JSON body, or Accept-Language."""
+    q_lang = request.query_params.get("lang") or request.query_params.get("language")
+    if q_lang:
+        return _normalize_lang(q_lang)
+    try:
+        body = await request.json()
+        if isinstance(body, dict) and body.get("language"):
+            return _normalize_lang(str(body.get("language")))
+    except Exception:
+        pass
+    accept = request.headers.get("accept-language", "")
+    if accept.strip().lower().startswith("en"):
+        return "en"
+    return "ur"
+
+
+def _bilingual_error_response(status_code: int, error_key: str, lang_key: str) -> JSONResponse:
+    pair = BILINGUAL_ERRORS.get(error_key, BILINGUAL_ERRORS["server"])
+    return JSONResponse(
+        status_code=status_code,
+        content={
+            "status": "error",
+            "language": lang_key,
+            "dir": _lang_dir(lang_key),
+            "error": pair[lang_key],
+            "errors": pair,
+        },
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def handle_validation_error(request: Request, _exc: RequestValidationError) -> JSONResponse:
+    lang_key = await _detect_request_lang(request)
+    return _bilingual_error_response(422, "validation", lang_key)
+
+
+@app.exception_handler(HTTPException)
+async def handle_http_exception(request: Request, exc: HTTPException) -> JSONResponse:
+    lang_key = await _detect_request_lang(request)
+    key = str(exc.detail) if str(exc.detail) in BILINGUAL_ERRORS else "server"
+    return _bilingual_error_response(exc.status_code, key, lang_key)
+
+
+@app.exception_handler(Exception)
+async def handle_unexpected_error(request: Request, _exc: Exception) -> JSONResponse:
+    lang_key = await _detect_request_lang(request)
+    return _bilingual_error_response(500, "server", lang_key)
+
 
 class PlanRequest(BaseModel):
     farm_id: str = Field(default="demo-sahiwal")
-    latitude: float = Field(default=30.6682)
-    longitude: float = Field(default=73.1114)
-    crop: str = Field(default="wheat")
-    growth_stage: str = Field(default="vegetative")
-    soil_water_mm: float = Field(default=40.0)
+    latitude: float = Field(default=30.6682, ge=-90.0, le=90.0)
+    longitude: float = Field(default=73.1114, ge=-180.0, le=180.0)
+    crop: str = Field(default="wheat", min_length=1)
+    growth_stage: str = Field(default="vegetative", min_length=1)
+    soil_water_mm: float = Field(default=40.0, ge=0.0)
     soil_type: str = Field(default="loam")
     pump_type: str = Field(default="diesel")
     language: str = Field(default="ur")
     turn_day: str | None = Field(default=None)
     turn_start_time: str | None = Field(default=None)
-    turn_duration_hours: float | None = Field(default=None)
+    turn_duration_hours: float | None = Field(default=None, gt=0.0)
 
 
 def _plan_cache_key(payload: PlanRequest) -> str:
@@ -65,24 +146,43 @@ def _plan_cache_key(payload: PlanRequest) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
 
+def _public_base_url(request: Request) -> str:
+    """Build external base URL, honoring Cloud Run's x-forwarded-proto=https header."""
+    base = str(request.base_url).rstrip("/")
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    if forwarded_proto == "https" and base.startswith("http://"):
+        base = "https://" + base.removeprefix("http://")
+    return base
+
+
+def _resolve_audio_url(base_url: str, filename: str, audio_source: str) -> str | None:
+    """Return public audio URL, or None in live mode if TTS fell back to silent placeholder."""
+    if not is_mock_ai() and audio_source.startswith("placeholder_wav"):
+        return None
+    return f"{base_url}/audio/{filename}"
+
+
 async def _handle_plan(payload: PlanRequest, request: Request) -> dict:
-    # If turn updates are included, recompute fresh; otherwise check daily cache first.
     has_turn_update = bool(
         payload.turn_day and payload.turn_start_time and payload.turn_duration_hours
     )
     cache_key = _plan_cache_key(payload)
-    lang_key = "en" if payload.language.strip().lower().startswith("en") else "ur"
-    base_url = str(request.base_url).rstrip("/")
+    lang_key = _normalize_lang(payload.language or request.query_params.get("lang"))
+    direction = _lang_dir(lang_key)
+    base_url = _public_base_url(request)
 
     if not has_turn_update and cache_key in _PLAN_CACHE:
         cached_plan = _PLAN_CACHE[cache_key]
         chosen_msg = cached_plan["messages"][lang_key]
+        chosen_reason = cached_plan["reasons"][lang_key]
         tts = synthesize_voice(text=chosen_msg, language=lang_key)
         return {
             **cached_plan,
             "language": lang_key,
+            "dir": direction,
+            "reason": chosen_reason,
             "message": chosen_msg,
-            "audio_url": f"{base_url}/audio/{tts['filename']}",
+            "audio_url": _resolve_audio_url(base_url, tts["filename"], tts["audio_source"]),
             "audio_source": tts["audio_source"],
             "mock_ai": is_mock_ai(),
             "cached": True,
@@ -103,7 +203,8 @@ async def _handle_plan(payload: PlanRequest, request: Request) -> dict:
 
     alert = await build_action_alert(
         verdict=coord["verdict"],
-        reason=coord["reason"],
+        reason=coord["reasons"]["en"],
+        reason_ur=coord["reasons"]["ur"],
         crop=payload.crop,
         pump_type=payload.pump_type,
         recommended_hours=coord["recommended_hours"],
@@ -113,7 +214,7 @@ async def _handle_plan(payload: PlanRequest, request: Request) -> dict:
     core_plan = {
         "farm_id": payload.farm_id,
         "verdict": coord["verdict"],
-        "reason": coord["reason"],
+        "reasons": coord["reasons"],
         "recommended_hours": coord["recommended_hours"],
         "messages": alert["messages"],
         "saving": alert["saving"],
@@ -125,8 +226,12 @@ async def _handle_plan(payload: PlanRequest, request: Request) -> dict:
     return {
         **core_plan,
         "language": lang_key,
+        "dir": direction,
+        "reason": coord["reasons"][lang_key],
         "message": alert["message"],
-        "audio_url": f"{base_url}/audio/{alert['audio']['filename']}",
+        "audio_url": _resolve_audio_url(
+            base_url, alert["audio"]["filename"], alert["audio"]["audio_source"]
+        ),
         "audio_source": alert["audio"]["audio_source"],
         "mock_ai": is_mock_ai(),
         "cached": False,
@@ -157,10 +262,10 @@ async def create_plan_for_farm(
 @app.get("/audio/{filename}")
 def get_audio(filename: str) -> FileResponse:
     if Path(filename).name != filename:
-        raise HTTPException(status_code=400, detail="Invalid audio filename")
+        raise HTTPException(status_code=400, detail="invalid_audio_name")
     file_path = AUDIO_DIR / filename
     if not file_path.exists():
-        raise HTTPException(status_code=404, detail="Audio file not found")
+        raise HTTPException(status_code=404, detail="audio_not_found")
     media_type = "audio/mpeg" if filename.endswith(".mp3") else "audio/wav"
     return FileResponse(path=file_path, media_type=media_type)
 

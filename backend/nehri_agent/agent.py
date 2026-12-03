@@ -37,10 +37,11 @@ root_agent = Agent(
         "Follow this exact sequence for every farm request:\n"
         "1. Call schedule_weather_agent first to check the farmer's next canal turn and 7-day forecast.\n"
         "2. Call crop_water_need_agent second with the crop, growth stage, today's soil water, and forecast.\n"
-        "3. Return ONLY a JSON object with two keys:\n"
+        "3. Return ONLY a JSON object with these keys:\n"
         '   - "verdict": must be exactly one of "water tonight", "skip", or "wait for canal turn"\n'
-        '   - "reason": one short, plain sentence explaining why (no model scores; never advise skipping a canal turn; '
-        "a critical growth stage beats a saving)."
+        '   - "reason_ur": one short, plain Urdu sentence explaining why (respectful آپ, Western digits)\n'
+        '   - "reason_en": one short, plain English sentence explaining why\n'
+        "No model scores; never advise skipping a canal turn; a critical growth stage beats a saving."
     ),
     tools=[
         AgentTool(agent=schedule_weather_agent),
@@ -51,7 +52,7 @@ root_agent = Agent(
 
 
 def _extract_json_verdict(text: str) -> dict | None:
-    """Parse {"verdict": ..., "reason": ...} from an LLM reply if valid."""
+    """Parse {"verdict": ..., "reason_ur": ..., "reason_en": ...} from an LLM reply if valid."""
     cleaned = text.strip()
     if "```" in cleaned:
         parts = cleaned.split("```")
@@ -69,9 +70,14 @@ def _extract_json_verdict(text: str) -> dict | None:
     except json.JSONDecodeError:
         return None
     verdict = str(parsed.get("verdict", "")).strip().lower()
-    reason = str(parsed.get("reason", "")).strip()
-    if verdict in VALID_VERDICTS and reason:
-        return {"verdict": verdict, "reason": " ".join(reason.splitlines())}
+    reason_en = str(parsed.get("reason_en") or parsed.get("reason") or "").strip()
+    reason_ur = str(parsed.get("reason_ur") or "").strip()
+    if verdict in VALID_VERDICTS and reason_en:
+        return {
+            "verdict": verdict,
+            "reason": " ".join(reason_en.splitlines()),
+            "reason_ur": " ".join(reason_ur.splitlines()) if reason_ur else None,
+        }
     return None
 
 
@@ -163,11 +169,9 @@ async def run_coordinator(
     fallback_verdict = _ACTION_TO_VERDICT.get(
         water_need["suggested_action"], "wait for canal turn"
     )
-    fallback_reason = water_need["reason"]
-
-    # Step 3: Coordinator LLM synthesis via Google ADK (skipped when USE_MOCK_AI=TRUE)
+    reasons = dict(water_need["reasons"])
     verdict = fallback_verdict
-    reason = fallback_reason
+    reason = reasons["en"]
     mode = "mock_ai" if is_mock_ai() else "deterministic_fallback"
 
     if not is_mock_ai() and forecast_override is None:
@@ -197,6 +201,9 @@ async def run_coordinator(
             if parsed:
                 verdict = parsed["verdict"]
                 reason = parsed["reason"]
+                reasons["en"] = reason
+                if parsed.get("reason_ur"):
+                    reasons["ur"] = parsed["reason_ur"]
                 mode = "adk_vertex_ai"
                 trace.append(
                     {
@@ -238,6 +245,7 @@ async def run_coordinator(
     return {
         "verdict": verdict,
         "reason": reason,
+        "reasons": reasons,
         "recommended_hours": water_need["recommended_hours"],
         "days_until_next_turn": days_until_turn,
         "next_turn": next_turn,
