@@ -79,14 +79,13 @@ export default function SavingsPage() {
     {
       icon: DropletIcon,
       label: t.savings.statWater,
-      value: fillTpl(t.savings.bigLitresShort, {
-        n:
-          locale === "ur"
-            ? toLakh(totals.waterLitres)
-            : totals.waterLitres >= 1_000_000
-              ? `${toMillion(totals.waterLitres)}M`
-              : fmt(totals.waterLitres),
-      }),
+      // Urdu counts in lakh, but only from 1 lakh up ("0 لاکھ لیٹر" reads oddly).
+      value:
+        locale === "ur" && totals.waterLitres >= 100_000
+          ? fillTpl(t.savings.bigLitresShort, { n: toLakh(totals.waterLitres) })
+          : fillTpl(t.savings.litresShort, {
+              n: totals.waterLitres >= 1_000_000 ? `${toMillion(totals.waterLitres)}M` : fmt(totals.waterLitres),
+            }),
     },
     { icon: CheckIcon, label: t.savings.statFollowed, value: fillTpl(followed.length === 1 ? t.savings.timeValue : t.savings.timesValue, { n: followed.length }) },
   ];

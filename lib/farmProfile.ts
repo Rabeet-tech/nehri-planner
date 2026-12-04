@@ -133,7 +133,7 @@ export function getDemoSnapshot(): string {
 /** Forget everything on this phone: farm, sample choice, savings, cached plan. */
 export function clearEverything() {
   try {
-    for (const key of [KEY, DEMO_KEY, "nehri.ledger.v1", "nehri.lastPlan.v1", "nehri.forecast.v1"]) {
+    for (const key of [KEY, DEMO_KEY, "nehri.ledger.v1", "nehri.lastPlan.v1", "nehri.lastPlan.v2", "nehri.forecast.v1"]) {
       window.localStorage.removeItem(key);
     }
   } catch {

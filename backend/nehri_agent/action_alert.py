@@ -335,7 +335,12 @@ action_alert_agent = Agent(
         "IMPORTANT FORMAT RULE: Sentence 1 MUST be a short headline with NO numbers or decimal dots, "
         "ending in '۔' (for Urdu) or '.' (for English). Sentence 2 gives the plain reason and exact saving "
         "(keep exact numbers, e.g. 4,500 روپے / Rs 4,500 and 15 لیٹر ڈیزل / 15 L diesel). "
-        "Never include model probabilities or advise skipping a canal turn."
+        "Never include model probabilities or advise skipping a canal turn. "
+        "Sentence 1 must be the given headline, copied EXACTLY. "
+        "Use simple spoken village Urdu a farmer uses (e.g. پانی لگانا, وتر), not formal words like آبپاشی or موخر. "
+        "Never say how many days are left until the canal turn (the app shows the exact countdown). "
+        "Mention only rupees and diesel litres or electricity units, not litres of groundwater. "
+        "At most 2 short sentences per language."
     ),
     tools=[calculate_pump_saving, synthesize_voice],
 )
@@ -383,7 +388,14 @@ async def build_action_alert(
     )
 
     if not is_mock_ai():
+        headline = {
+            lang: messages[lang].split("۔" if lang == "ur" else ".")[0].strip()
+            + ("۔" if lang == "ur" else ".")
+            for lang in ("ur", "en")
+        }
         prompt = (
+            f"Headline (UR), copy exactly as sentence 1: {headline['ur']}\n"
+            f"Headline (EN), copy exactly as sentence 1: {headline['en']}\n"
             f"Verdict: {verdict}\n"
             f"Crop: {crop}\n"
             f"Reason (EN): {reason}\n"
@@ -406,7 +418,9 @@ async def build_action_alert(
                         p.text for p in event.content.parts if getattr(p, "text", None)
                     )
             parsed = _extract_bilingual_json(final_text)
-            if parsed:
+            # Keep Gemini's wording only if it kept our headline; otherwise the
+            # deterministic message (same facts, known-good Urdu) is used.
+            if parsed and all(parsed[k].startswith(headline[k][:-1]) for k in ("ur", "en")):
                 messages = parsed
         except Exception:
             pass

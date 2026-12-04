@@ -18,7 +18,7 @@
       "badge": "Crop needs water"
     },
     "turn": {
-      "headline": "Canal turn arrives today",
+      "headline": "Wait for your canal turn",
       "badge": "Canal water"
     },
     "alert": {
@@ -205,7 +205,8 @@
     "emptyTitle": "No savings recorded yet",
     "emptyBody": "Tap «OK» on a night alert. Every time you skip the tubewell, the saving adds up here.",
     "yourCrops": "{crops} · {acres} acres",
-    "timeValue": "{n} time"
+    "timeValue": "{n} time",
+    "litresShort": "{n} L"
   },
   "voice": {
     "title": "Ask by voice",

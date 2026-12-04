@@ -204,9 +204,9 @@ export const SAHIWAL_DEMO_STATE: FarmDemoState = {
     {
       id: "sugarcane",
       acres: 5,
-      moisturePercent: 38,
+      moisturePercent: 46,
       stressThresholdPercent: 35,
-      daysRemaining: 2,
+      daysRemaining: 5,
       variant: "run",
       capacityMm: 120,
       balance: { canal: 30, rain: 8, tubewell: 0, et: -26 },

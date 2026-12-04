@@ -101,7 +101,8 @@ export default function VoicePage() {
                 min: sample.farmer.canalTurnDurationMin,
               });
         case "rain": {
-          if (!wettest || (wettest.rainMm ?? 0) < 2) return a.noRain;
+          // Under 5 mm barely wets the soil (FAO-56 counts it as no effective rain).
+          if (!wettest || (wettest.rainMm ?? 0) < 5) return a.noRain;
           const when =
             wettest.key === "today" ? t.voice.today : fillTpl(t.voice.onDay, { day: t.weather.daysFull[wettest.key] });
           const line = fillTpl(a.rain, { mm: Math.round(wettest.rainMm ?? 0), when });

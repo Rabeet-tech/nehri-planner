@@ -91,7 +91,7 @@ export function VerdictCard({ recommendation, onAcknowledge }: VerdictCardProps)
       setAcknowledged(false);
       return;
     }
-    if (recommendation.action === "skip" && hasSaving) {
+    if ((recommendation.action === "skip" || recommendation.action === "turn") && hasSaving) {
       const entry = addLedgerEntry({
         decision: "followed",
         pkr: recommendation.saving.pkr,

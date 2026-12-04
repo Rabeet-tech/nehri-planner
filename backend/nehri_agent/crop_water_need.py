@@ -125,11 +125,11 @@ def calculate_water_balance(
             )
         else:
             reason_en = (
-                f"Soil moisture will run low before your canal turn in {horizon} day(s), "
+                "Soil moisture will run low before your canal turn, "
                 f"so your {crop_key} field needs water tonight."
             )
             reason_ur = (
-                f"{horizon} دن بعد آنے والی نہری واری سے پہلے کھیت میں وتر کم ہو جائے گا، "
+                "اگلی نہری واری سے پہلے کھیت میں وتر کم ہو جائے گا، "
                 f"اس لیے آج رات {crop_ur} کی فصل کو پانی لگانا بہتر ہے۔"
             )
     elif expected_rain_mm >= 10.0:
@@ -149,9 +149,12 @@ def calculate_water_balance(
         recommended_hours = 0.0
         suggested_action = "wait_for_canal_turn"
         reason_en = (
-            f"Your field has enough soil moisture to last until your canal turn in {horizon} day(s)."
+            "Your field has enough soil moisture to last until your canal turn. "
+            "No need to run the tubewell."
         )
-        reason_ur = f"{horizon} دن بعد آپ کی نہری واری آنے تک کھیت میں وتر کافی ہے۔"
+        # No day count here: `horizon` is rounded up for the water balance, and
+        # the app already shows the exact countdown to the turn.
+        reason_ur = "آپ کی نہری واری آنے تک کھیت میں وتر کافی ہے۔ ٹیوب ویل چلانے کی ضرورت نہیں۔"
 
     return {
         "crop": crop_key,

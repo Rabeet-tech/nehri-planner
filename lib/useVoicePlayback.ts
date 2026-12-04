@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n";
+import { API_URL } from "@/lib/api";
 
 interface Options {
   speechText: string;
@@ -29,6 +30,35 @@ export function pickVoice(locale: Locale): SpeechSynthesisVoice | null {
   return window.speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith(want)) ?? null;
 }
 
+/** Backend voice clips already fetched this session, by "locale|text". */
+const spokenCache = new Map<string, string>();
+
+/**
+ * Asks the backend to read `text` with the same Google voice as the alert.
+ * Used when the device has no voice for the language (Windows has no Urdu).
+ */
+async function fetchSpokenUrl(text: string, locale: Locale): Promise<string | null> {
+  if (!API_URL || !text.trim()) return null;
+  const key = `${locale}|${text}`;
+  const hit = spokenCache.get(key);
+  if (hit) return hit;
+  try {
+    const res = await fetch(`${API_URL}/speak`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text.slice(0, 600), language: locale }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { audio_url?: string | null; audio_source?: string };
+    // A silent placeholder (test mode) is no better than saying "no voice".
+    if (!data.audio_url || data.audio_source?.startsWith("placeholder")) return null;
+    spokenCache.set(key, data.audio_url);
+    return data.audio_url;
+  } catch {
+    return null;
+  }
+}
+
 /** Only one voice plays at a time across the whole app. */
 const PLAY_EVENT = "nehri-voice-play";
 let nextPlayerId = 1;
@@ -46,6 +76,8 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
   const rafRef = useRef<number | null>(null);
   const startRef = useRef(0);
   const onChangeRef = useRef(onPlayingChange);
+  /** Set while a backend clip is being fetched; cleared by stop(). */
+  const pendingRef = useRef<symbol | null>(null);
 
   useEffect(() => {
     onChangeRef.current = onPlayingChange;
@@ -65,6 +97,7 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
 
   const stop = useCallback(() => {
     clearTimers();
+    pendingRef.current = null;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current = null;
@@ -96,13 +129,10 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
     setPlaying(false);
   }, [clearTimers, setPlaying]);
 
-  const play = useCallback(() => {
-    stop();
-    setProgress(0);
-    window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: playerId }));
-
-    if (audioUrl && typeof Audio !== "undefined") {
-      const audio = new Audio(audioUrl);
+  /** Plays an audio file (backend MP3/WAV) with progress tracking. */
+  const playUrl = useCallback(
+    (url: string) => {
+      const audio = new Audio(url);
       audioRef.current = audio;
       audio.onloadedmetadata = () => {
         if (Number.isFinite(audio.duration)) setDurationSec(Math.round(audio.duration));
@@ -114,14 +144,38 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
       audio.onerror = () => setPlaying(false);
       setPlaying(true);
       audio.play().catch(() => setPlaying(false));
+    },
+    [finish, setPlaying],
+  );
+
+  const play = useCallback(() => {
+    stop();
+    setProgress(0);
+    window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: playerId }));
+
+    if (audioUrl && typeof Audio !== "undefined") {
+      playUrl(audioUrl);
       return;
     }
 
-    // No backend MP3: only speak if the device has a voice in this language.
+    // No device voice for this language (Windows has no Urdu): ask the backend
+    // to read it with the Google voice; say "no voice" only if that fails too.
     const deviceVoice = pickVoice(locale);
     if (!deviceVoice && locale === "ur") {
-      setUnavailable(true);
-      timerRef.current = window.setTimeout(() => setUnavailable(false), 3500);
+      const token = Symbol("speak");
+      pendingRef.current = token;
+      setPlaying(true);
+      void fetchSpokenUrl(speechText, locale).then((url) => {
+        if (pendingRef.current !== token) return; // stopped or replaced meanwhile
+        pendingRef.current = null;
+        if (url) {
+          playUrl(url);
+          return;
+        }
+        setPlaying(false);
+        setUnavailable(true);
+        timerRef.current = window.setTimeout(() => setUnavailable(false), 3500);
+      });
       return;
     }
 
@@ -153,7 +207,7 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
       if (synth.getVoices().length > 0) return;
     }
     timerRef.current = window.setTimeout(finish, seconds * 1000);
-  }, [audioUrl, finish, locale, playerId, runClock, setPlaying, speechText, stop]);
+  }, [audioUrl, finish, locale, playUrl, playerId, runClock, setPlaying, speechText, stop]);
 
   // When another player starts, this one goes quiet (without cancelling the
   // shared speech engine, which now belongs to the other player).
@@ -161,6 +215,7 @@ export function useVoicePlayback({ speechText, audioUrl, locale, onPlayingChange
     const onOtherPlay = (e: Event) => {
       if ((e as CustomEvent<number>).detail === playerId) return;
       clearTimers();
+      pendingRef.current = null;
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;

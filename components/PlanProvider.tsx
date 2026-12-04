@@ -20,22 +20,35 @@ interface PlanContextValue {
 
 const PlanContext = createContext<PlanContextValue | null>(null);
 const TIMEOUT_MS = 25_000;
-const CACHE_KEY = "nehri.lastPlan.v1";
+const CACHE_KEY = "nehri.lastPlan.v2";
 
-function readCachedPlan(body: string): BackendPlan | null {
+/** A plan this fresh is shown at once (as live) while a new one loads. */
+const FRESH_MS = 6 * 60 * 60 * 1000;
+
+type CacheEntry = { plan: BackendPlan; at: number };
+
+/** Last plans per request (farm + language), newest first, at most 4. */
+function readCache(): Record<string, CacheEntry> {
   try {
-    const raw = window.localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const saved = JSON.parse(raw) as { body: string; plan: BackendPlan };
-    return saved.body === body ? saved.plan : null;
+    const saved = JSON.parse(window.localStorage.getItem(CACHE_KEY) ?? "null");
+    return saved && typeof saved === "object" && saved.entries ? saved.entries : {};
   } catch {
-    return null;
+    return {};
   }
+}
+
+function readCachedPlan(body: string): CacheEntry | null {
+  return readCache()[body] ?? null;
 }
 
 function writeCachedPlan(body: string, plan: BackendPlan) {
   try {
-    window.localStorage.setItem(CACHE_KEY, JSON.stringify({ body, plan }));
+    const kept = Object.entries(readCache())
+      .filter(([k]) => k !== body)
+      .sort(([, a], [, b]) => b.at - a.at)
+      .slice(0, 3);
+    const entries = Object.fromEntries([[body, { plan, at: Date.now() }], ...kept]);
+    window.localStorage.setItem(CACHE_KEY, JSON.stringify({ entries }));
   } catch {
     /* storage full or blocked */
   }
@@ -62,9 +75,18 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
     const started = performance.now();
     let cancelled = false;
 
-    // Defer the "loading" state so it isn't set synchronously inside the effect.
+    // Defer state updates so they aren't set synchronously inside the effect.
+    // The agents take ~10 s, so a recent plan for this same farm is shown at
+    // once and quietly replaced; the sample farm never flashes for a farmer.
     const raf = window.requestAnimationFrame(() => {
-      if (!cancelled) setStatus((s) => (s === "live" ? s : "loading"));
+      if (cancelled) return;
+      const cached = readCachedPlan(body);
+      if (cached && Date.now() - cached.at < FRESH_MS) {
+        setRaw(cached.plan);
+        setStatus("live");
+        return;
+      }
+      setStatus((s) => (s === "live" ? s : "loading"));
     });
 
     fetchPlan(JSON.parse(body), controller.signal)
@@ -80,7 +102,7 @@ export function PlanProvider({ children }: { children: React.ReactNode }) {
         // No signal in the field: fall back to the last plan we got for this farm.
         const cached = readCachedPlan(body);
         if (cached) {
-          setRaw(cached);
+          setRaw(cached.plan);
           setStatus("offline");
           return;
         }

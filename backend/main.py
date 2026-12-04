@@ -245,6 +245,27 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+class SpeakRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=600)
+    language: str = Field(default="ur")
+
+
+@app.post("/speak")
+def speak(payload: SpeakRequest, request: Request) -> dict:
+    """Read any short app text aloud with the same Google voice as the alert.
+
+    Laptops (Windows) have no Urdu voice, so the app's Listen buttons call this
+    instead of staying silent. Clips are cached on disk by text, so each line
+    is synthesized once. A sync def: FastAPI runs it in a worker thread.
+    """
+    lang_key = _normalize_lang(payload.language)
+    tts = synthesize_voice(text=payload.text.strip(), language=lang_key)
+    return {
+        "audio_url": _resolve_audio_url(_public_base_url(request), tts["filename"], tts["audio_source"]),
+        "audio_source": tts["audio_source"],
+    }
+
+
 @app.post("/plan")
 async def create_plan(payload: PlanRequest, request: Request) -> dict:
     return await _handle_plan(payload=payload, request=request)

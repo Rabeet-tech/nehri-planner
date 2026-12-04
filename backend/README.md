@@ -15,6 +15,7 @@
   - `GET /health` -> `{"status": "ok"}`
   - `POST /plan` & `POST /plan/{farm_id}` -> Bilingual verdict, message, reason, saving, real agent traces, and cached HTTPS `audio_url`.
   - `GET /audio/{filename}` -> Serves cached voice notes.
+  - `POST /speak` `{"text", "language"}` -> `{"audio_url"}`: reads any short app text (max 600 chars) with the same Google voice; the app uses it when the device has no Urdu voice (Windows).
 - **Zero-cost local mode:** `USE_MOCK_AI=TRUE` by default locally; `USE_MOCK_AI=FALSE` on Cloud Run.
 
 ## Redeploy Command (Windows PowerShell)
