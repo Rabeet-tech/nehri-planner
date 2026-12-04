@@ -15,6 +15,23 @@ nehri-planner/
 
 ---
 
+## How the agents work
+
+- **Live frontend:** https://nehri-planner-frontend-998972018324.us-central1.run.app
+- **Live backend API:** https://nehri-planner-backend-998972018324.us-central1.run.app (`/health`, `/docs`)
+
+Built with **Google ADK**, the **Nehri coordinator** (`nehri_planner_agent`) works with **3 sub-agents** to produce one clear decision for each farm:
+
+1. **Schedule & Weather** (`schedule_weather_agent`) — checks the farmer's weekly canal turn (*warabandi*) alongside a 7-day **Open-Meteo** weather forecast (rainfall and evapotranspiration, with caching and offline fallback).
+2. **Crop Water-Need** (`crop_water_need_agent`) — evaluates soil water balance and protects critical crop growth stages to recommend *skip*, *water tonight*, or *wait for canal turn*.
+3. **Action & Alert** (`action_alert_agent`) — calculates pump-specific savings (diesel, grid electric, or solar) and prepares the bilingual Urdu/English alert and spoken voice note.
+
+- **Models & voice:** **Gemini 3.8 Flash** and **Gemini 3.5 Flash-Lite** via **Vertex AI** power the coordinator and sub-agents; **Gemini TTS** generates the Urdu/English voice notes with **Cloud Text-to-Speech** as backup.
+- **What our Google Cloud credits paid for:** **Vertex AI** (Gemini models and Gemini TTS), **Cloud Run** (hosting both the frontend and backend services in `us-central1`), and **Cloud Text-to-Speech** (backup voice synthesis).
+- **Next steps:** connect Eshal's tested FAO-56 model in `backend/fao56` to the Crop Water-Need agent, store farm profiles and savings in **Firestore**, add **phone sign-in**, and send **scheduled alerts** before each canal turn.
+
+---
+
 ## Frontend
 
 Next.js 16 (App Router, Cache Components) · React 19 · Tailwind CSS v4 ·
