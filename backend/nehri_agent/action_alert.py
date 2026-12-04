@@ -177,11 +177,8 @@ def _try_gemini_tts(text: str, lang_key: str, digest: str) -> dict | None:
     voices_to_try = [preferred_voice, "Aoede"] if preferred_voice != "Aoede" else ["Aoede"]
     locations = [os.environ.get("GEMINI_TTS_LOCATION", "global")]
 
-    style_prefix = (
-        "Read this warmly and clearly in natural Pakistani Urdu for a farmer: "
-        if lang_key == "ur"
-        else "Read this warmly and clearly for a farmer: "
-    )
+    # Send ONLY the words to speak. A style instruction in `contents` ("Read this
+    # warmly...") is sometimes spoken aloud by the TTS model before the alert.
 
     for loc in dict.fromkeys(locations):
         try:
@@ -193,7 +190,7 @@ def _try_gemini_tts(text: str, lang_key: str, digest: str) -> dict | None:
                 try:
                     resp = client.models.generate_content(
                         model=model_id,
-                        contents=f"{style_prefix}{text}",
+                        contents=text,
                         config=types.GenerateContentConfig(
                             response_modalities=["AUDIO"],
                             speech_config=types.SpeechConfig(
@@ -274,7 +271,8 @@ def synthesize_voice(text: str, language: str = "ur") -> dict:
     """Convert alert text to speech (cached on disk so nothing is synthesized twice)."""
     lang_key = "en" if language.strip().lower().startswith("en") else "ur"
     voice_tag = os.environ.get("GEMINI_TTS_VOICE", "Cruz")
-    digest = hashlib.sha256(f"{lang_key}:{voice_tag}:{text}".encode("utf-8")).hexdigest()[:20]
+    # "v2": clips made before the spoken-instruction fix must never be reused.
+    digest = hashlib.sha256(f"v2:{lang_key}:{voice_tag}:{text}".encode("utf-8")).hexdigest()[:20]
 
     # Return cached real audio (.mp3 or .wav) immediately if already generated.
     for ext in (".mp3", ".wav"):
